@@ -289,7 +289,7 @@ async function runTurn(threadId, userMessageId, text) {
     activity: 'Lendo os dados do app…',
   });
   bus.emit('copilot-live');
-  let dir = '';
+  let dir;
   try {
     dir = await writeSnapshot();
     const turnHistory = await history(threadId, userMessageId);

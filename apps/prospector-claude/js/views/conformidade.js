@@ -395,7 +395,7 @@ function overview(s, render) {
   ];
 }
 
-function liaForm(s) {
+function liaForm() {
   const c = compliance();
   const latest = c.versions[0] || null;
   const content = latest?.content || LIA_DRAFT;

@@ -370,7 +370,7 @@ export function metricRefs(metrics, { pageText = true } = {}) {
 
 /** Rubrica das ofertas ativas (sem as de demonstração) ou a padrão. */
 export function currentRubric() {
-  let snap = null;
+  let snap;
   try {
     snap = snapshot();
   } catch {
@@ -575,7 +575,7 @@ export function captureFolder(companyId, brandId = null) {
 async function sweepCaptures(companyId, keep = new Set()) {
   const base = captureFolder(companyId);
   if (!base || !engine.desktop?.fs?.readdir) return;
-  let entries = [];
+  let entries;
   try {
     entries = await engine.desktop.fs.readdir(base);
   } catch {
@@ -743,7 +743,7 @@ const REVOKED = new Set([
 
 async function run(company, brandId, path, folder) {
   const started = Date.now();
-  let doc = { status: 'error', failure: 'helper' };
+  let doc;
   let keepImages = false;
   // Sobras de capturas anteriores (app fechado no meio, registro apagado) saem antes desta.
   const kept = await keptBrandIds(company.id);
@@ -982,7 +982,7 @@ async function capture(company, folder) {
   }));
   const refs = metricRefs(fullMetrics, { pageText: !noArchive });
   const rubric = currentRubric();
-  let analysis = null;
+  let analysis;
   try {
     analysis = await latestDoneAnalysis(company.id);
   } catch {

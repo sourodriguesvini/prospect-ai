@@ -56,6 +56,8 @@ export default defineConfig(
       'docs/**',
       // Cópias de trabalho de sessões paralelas do Claude Code: cada uma roda o próprio lint.
       '.claude/**',
+      // Domínio empacotado para o app novo (gerado por apps/prospector-claude/scripts/gerar-dominio.mjs).
+      'apps/prospector-claude/js/vendor/**',
     ],
   },
   js.configs.recommended,
@@ -74,7 +76,46 @@ export default defineConfig(
   {
     files: ['**/*.mjs'],
     languageOptions: {
-      globals: { process: 'readonly', console: 'readonly', URL: 'readonly' },
+      globals: { process: 'readonly', console: 'readonly', URL: 'readonly', Buffer: 'readonly' },
+    },
+  },
+  {
+    // App novo (ADR-0022): módulos ES que rodam na página do artefato no claude.ai e na bancada
+    // local (test/). `claude` é o objeto que o claude.ai põe na página do artefato.
+    files: ['apps/prospector-claude/**/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: Object.fromEntries(
+        [
+          'atob',
+          'Blob',
+          'btoa',
+          'claude',
+          'clearInterval',
+          'clearTimeout',
+          'console',
+          'crypto',
+          'CSS',
+          'document',
+          'fetch',
+          'FormData',
+          'HashChangeEvent',
+          'history',
+          'HTMLElement',
+          'location',
+          'navigator',
+          'Node',
+          'queueMicrotask',
+          'requestAnimationFrame',
+          'setInterval',
+          'setTimeout',
+          'structuredClone',
+          'TextDecoder',
+          'TextEncoder',
+          'URL',
+          'window',
+        ].map((name) => [name, 'readonly']),
+      ),
     },
   },
   {

@@ -392,7 +392,8 @@ export function planImport(data) {
     );
     const clean = (v) => {
       if (!v) return null;
-      const { kind: _kind, ...rest } = v;
+      const rest = { ...v };
+      delete rest.kind;
       return rest;
     };
     const current = clean(versions[0]);

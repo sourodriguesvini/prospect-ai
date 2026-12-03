@@ -174,6 +174,8 @@ export function extractUrls(text) {
   return String(text || '').match(/https?:\/\/[^\s"'<>\\)\]]+/g) || [];
 }
 
+// O ESC (\x1b) é o próprio alvo: tira as cores que o Claude Code põe na saída do terminal.
+// eslint-disable-next-line no-control-regex
 export const stripAnsi = (s) => String(s).replace(/\x1b\[[0-9;?]*[ -/]*[@-~]/g, '');
 
 export function parseJsonLoose(text) {

@@ -754,7 +754,8 @@ export function csvCell(value) {
 }
 
 export function toCsv(rows) {
-  return `﻿${rows.map((r) => r.map(csvCell).join(';')).join('\r\n')}\r\n`;
+  // \uFEFF (marca de UTF-8) faz o Excel abrir os acentos certos.
+  return `\uFEFF${rows.map((r) => r.map(csvCell).join(';')).join('\r\n')}\r\n`;
 }
 
 const LOCATION_LABELS = { quote: 'no trecho', query: 'só pela busca', none: 'não' };
