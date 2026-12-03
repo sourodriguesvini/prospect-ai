@@ -1,666 +1,608 @@
 {
- "formato": "prospector-exportacao",
- "versao": 1,
- "geradoEm": "2026-12-02T12:00:00.000Z",
- "synthetic": true,
- "note": "Exportação sintética da bancada local; não veio de banco nenhum e não é publicada.",
- "tabelas": {
-  "offers": [
-   {
-    "id": "00000000-0000-4000-8000-000000000001",
-    "status": "active",
-    "is_demo": false,
-    "created_at": "2026-10-01T13:00:00.000Z",
-    "updated_at": "2026-10-03T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000002",
-    "status": "draft",
-    "is_demo": true,
-    "created_at": "2026-10-01T13:00:00.000Z",
-    "updated_at": "2026-10-01T13:00:00.000Z"
-   }
-  ],
-  "offer_versions": [
-   {
-    "id": "00000000-0000-4000-8000-000000000020",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "version": 1,
-    "name": "[Sintético] Rebranding para indústrias",
-    "description": "Versão antiga.",
-    "problems": [
-     "Marca desatualizada"
+  "formato": "prospector-exportacao",
+  "versao": 1,
+  "geradoEm": "2026-12-02T12:00:00.000Z",
+  "synthetic": true,
+  "note": "Exportação sintética da bancada local; não veio de banco nenhum e não é publicada.",
+  "tabelas": {
+    "offers": [
+      {
+        "id": "00000000-0000-4000-8000-000000000001",
+        "status": "active",
+        "is_demo": false,
+        "created_at": "2026-10-01T13:00:00.000Z",
+        "updated_at": "2026-10-03T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000002",
+        "status": "draft",
+        "is_demo": true,
+        "created_at": "2026-10-01T13:00:00.000Z",
+        "updated_at": "2026-10-01T13:00:00.000Z"
+      }
     ],
-    "need_signals": [
-     "Site antigo"
+    "offer_versions": [
+      {
+        "id": "00000000-0000-4000-8000-000000000020",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "name": "[Sintético] Rebranding para indústrias",
+        "description": "Versão antiga.",
+        "problems": ["Marca desatualizada"],
+        "need_signals": ["Site antigo"],
+        "disqualifiers": [],
+        "deliverables": ["Identidade visual"],
+        "value_props": ["Clareza"],
+        "price_min_cents": 1500000,
+        "price_max_cents": 4000000,
+        "created_at": "2026-10-01T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000021",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "version": 2,
+        "name": "[Sintético] Rebranding para indústrias",
+        "description": "Oferta sintética da bancada, para testar a importação.",
+        "problems": ["Marca desatualizada em relação ao porte da empresa"],
+        "need_signals": ["Site com aparência de mais de dez anos", "Expansão para novos mercados"],
+        "disqualifiers": ["Empresa com agência de marca contratada"],
+        "deliverables": ["Diagnóstico de marca", "Identidade visual", "Manual de marca"],
+        "value_props": ["Marca à altura do que a empresa já entrega"],
+        "price_min_cents": 1800000,
+        "price_max_cents": 4500000,
+        "created_at": "2026-10-03T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000022",
+        "offer_id": "00000000-0000-4000-8000-000000000002",
+        "version": 1,
+        "name": "[Sintético] Oferta DEMO",
+        "description": "",
+        "problems": [],
+        "need_signals": [],
+        "disqualifiers": [],
+        "deliverables": [],
+        "value_props": [],
+        "price_min_cents": null,
+        "price_max_cents": null,
+        "created_at": "2026-10-01T13:00:00.000Z"
+      }
     ],
-    "disqualifiers": [],
-    "deliverables": [
-     "Identidade visual"
+    "audit_rubrics": [
+      {
+        "id": "00000000-0000-4000-8000-000000000030",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "criteria": [
+          {
+            "key": "consistencia_canais",
+            "label": "Consistência entre canais",
+            "description": "Logotipo, cores e tipografia iguais no site e nas redes sociais.",
+            "weight": 20,
+            "evidenceRequired": ["site_desktop", "social_grid"]
+          },
+          {
+            "key": "sistema_visual",
+            "label": "Sistema visual definido",
+            "description": "Paleta, tipografia e elementos gráficos aplicados com regra, não peça a peça.",
+            "weight": 15,
+            "evidenceRequired": ["site_desktop", "social_grid"]
+          },
+          {
+            "key": "qualidade_logotipo",
+            "label": "Qualidade do logotipo",
+            "description": "Legível em tamanho pequeno, arquivo nítido, versões para fundo claro e escuro.",
+            "weight": 15,
+            "evidenceRequired": ["logo", "favicon"]
+          },
+          {
+            "key": "legibilidade_hierarquia",
+            "label": "Legibilidade e hierarquia",
+            "description": "Contraste, tamanho de texto e ordem de leitura claros no site.",
+            "weight": 15,
+            "evidenceRequired": ["site_desktop", "site_mobile"]
+          },
+          {
+            "key": "experiencia_celular",
+            "label": "Experiência no celular",
+            "description": "Layout adaptado, texto legível e botões fáceis de tocar.",
+            "weight": 15,
+            "evidenceRequired": ["site_mobile"]
+          },
+          {
+            "key": "imagens_fotografia",
+            "label": "Imagens e fotografia",
+            "description": "Imagens próprias e coerentes com a marca, em vez de banco de imagens genérico.",
+            "weight": 10,
+            "evidenceRequired": ["site_desktop", "social_grid"]
+          },
+          {
+            "key": "acabamento_digital",
+            "label": "Acabamento digital",
+            "description": "Favicon e imagem de compartilhamento (og:image) definidos e coerentes.",
+            "weight": 10,
+            "evidenceRequired": ["favicon", "og_image"]
+          }
+        ],
+        "created_at": "2026-10-02T13:00:00.000Z"
+      }
     ],
-    "value_props": [
-     "Clareza"
+    "scoring_models": [
+      {
+        "id": "00000000-0000-4000-8000-000000000031",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "version": 1,
+        "weight_fit": 25,
+        "weight_need": 30,
+        "weight_signal": 20,
+        "weight_capacity": 15,
+        "weight_timing": 10,
+        "pursue_priority": 70,
+        "prepare_access_potential": 70,
+        "discard_potential": 40,
+        "min_evidence_coverage": 50,
+        "created_at": "2026-10-02T13:00:00.000Z"
+      }
     ],
-    "price_min_cents": 1500000,
-    "price_max_cents": 4000000,
-    "created_at": "2026-10-01T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000021",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "version": 2,
-    "name": "[Sintético] Rebranding para indústrias",
-    "description": "Oferta sintética da bancada, para testar a importação.",
-    "problems": [
-     "Marca desatualizada em relação ao porte da empresa"
+    "icp_profiles": [
+      {
+        "id": "00000000-0000-4000-8000-000000000010",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "status": "active",
+        "is_demo": false,
+        "created_at": "2026-10-02T13:00:00.000Z",
+        "updated_at": "2026-10-02T13:00:00.000Z"
+      }
     ],
-    "need_signals": [
-     "Site com aparência de mais de dez anos",
-     "Expansão para novos mercados"
+    "icp_profile_versions": [
+      {
+        "id": "00000000-0000-4000-8000-000000000011",
+        "icp_id": "00000000-0000-4000-8000-000000000010",
+        "version": 1,
+        "name": "[Sintético] Indústrias médias de SP",
+        "description": "ICP sintético da bancada.",
+        "cnaes": [],
+        "ufs": ["SP"],
+        "municipalities": [
+          {
+            "name": "Campinas",
+            "uf": "SP"
+          }
+        ],
+        "sizes": ["epp", "demais"],
+        "min_age_years": 5,
+        "max_age_years": null,
+        "excluded_cnaes": [],
+        "excluded_municipalities": [],
+        "excluded_cnpj_roots": [],
+        "excluded_domains": [],
+        "created_at": "2026-10-02T13:00:00.000Z"
+      }
     ],
-    "disqualifiers": [
-     "Empresa com agência de marca contratada"
+    "voice_guides": [
+      {
+        "id": "00000000-0000-4000-8000-000000000040",
+        "version": 1,
+        "summary": "[Sintético] Voz direta, calorosa e sem jargão.",
+        "principles": ["Frases curtas", "Um assunto por mensagem"],
+        "avoid": ["Superlativos"],
+        "good_examples": [],
+        "bad_examples": [],
+        "created_at": "2026-10-01T13:00:00.000Z"
+      }
     ],
-    "deliverables": [
-     "Diagnóstico de marca",
-     "Identidade visual",
-     "Manual de marca"
+    "contact_policies": [
+      {
+        "id": "00000000-0000-4000-8000-000000000041",
+        "version": 1,
+        "agency_name": "[Sintético] Estúdio da bancada",
+        "privacy_contact": "privacidade@estudio-bancada.test",
+        "opt_out_text": "Se não quiser mais receber mensagens nossas, responda \"parar\".",
+        "created_at": "2026-10-01T13:00:00.000Z"
+      }
     ],
-    "value_props": [
-     "Marca à altura do que a empresa já entrega"
+    "proof_assets": [
+      {
+        "id": "00000000-0000-4000-8000-000000000050",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "title": "[Sintético] Case de rebranding",
+        "segment": "Indústria",
+        "summary": "Case sintético da bancada, sem cliente real.",
+        "results": "",
+        "public_ok": false,
+        "consent_ref": "",
+        "is_demo": false,
+        "archived_at": null,
+        "created_at": "2026-10-02T13:00:00.000Z",
+        "updated_at": "2026-10-02T13:00:00.000Z"
+      }
     ],
-    "price_min_cents": 1800000,
-    "price_max_cents": 4500000,
-    "created_at": "2026-10-03T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000022",
-    "offer_id": "00000000-0000-4000-8000-000000000002",
-    "version": 1,
-    "name": "[Sintético] Oferta DEMO",
-    "description": "",
-    "problems": [],
-    "need_signals": [],
-    "disqualifiers": [],
-    "deliverables": [],
-    "value_props": [],
-    "price_min_cents": null,
-    "price_max_cents": null,
-    "created_at": "2026-10-01T13:00:00.000Z"
-   }
-  ],
-  "audit_rubrics": [
-   {
-    "id": "00000000-0000-4000-8000-000000000030",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "version": 1,
-    "criteria": [
-     {
-      "key": "consistencia_canais",
-      "label": "Consistência entre canais",
-      "description": "Logotipo, cores e tipografia iguais no site e nas redes sociais.",
-      "weight": 20,
-      "evidenceRequired": [
-       "site_desktop",
-       "social_grid"
-      ]
-     },
-     {
-      "key": "sistema_visual",
-      "label": "Sistema visual definido",
-      "description": "Paleta, tipografia e elementos gráficos aplicados com regra, não peça a peça.",
-      "weight": 15,
-      "evidenceRequired": [
-       "site_desktop",
-       "social_grid"
-      ]
-     },
-     {
-      "key": "qualidade_logotipo",
-      "label": "Qualidade do logotipo",
-      "description": "Legível em tamanho pequeno, arquivo nítido, versões para fundo claro e escuro.",
-      "weight": 15,
-      "evidenceRequired": [
-       "logo",
-       "favicon"
-      ]
-     },
-     {
-      "key": "legibilidade_hierarquia",
-      "label": "Legibilidade e hierarquia",
-      "description": "Contraste, tamanho de texto e ordem de leitura claros no site.",
-      "weight": 15,
-      "evidenceRequired": [
-       "site_desktop",
-       "site_mobile"
-      ]
-     },
-     {
-      "key": "experiencia_celular",
-      "label": "Experiência no celular",
-      "description": "Layout adaptado, texto legível e botões fáceis de tocar.",
-      "weight": 15,
-      "evidenceRequired": [
-       "site_mobile"
-      ]
-     },
-     {
-      "key": "imagens_fotografia",
-      "label": "Imagens e fotografia",
-      "description": "Imagens próprias e coerentes com a marca, em vez de banco de imagens genérico.",
-      "weight": 10,
-      "evidenceRequired": [
-       "site_desktop",
-       "social_grid"
-      ]
-     },
-     {
-      "key": "acabamento_digital",
-      "label": "Acabamento digital",
-      "description": "Favicon e imagem de compartilhamento (og:image) definidos e coerentes.",
-      "weight": 10,
-      "evidenceRequired": [
-       "favicon",
-       "og_image"
-      ]
-     }
+    "legal_basis_assessments": [
+      {
+        "id": "00000000-0000-4000-8000-000000000060",
+        "version": 1,
+        "purpose": "[Sintético] Prospecção B2B 1:1 com aprovação humana.",
+        "legitimate_interest": "Oferecer serviços de marca a empresas com sinal público de necessidade.",
+        "necessity": "Só nome, cargo e e-mail de trabalho de quem cuida da marca.",
+        "data_categories": ["name", "role_title", "work_email"],
+        "data_sources": ["company_website", "user_input"],
+        "expectations": "Profissionais de marketing esperam contato comercial sobre marca.",
+        "risks": "Incômodo; dado desatualizado. IA local (Ollama) no computador da agência.",
+        "safeguards": "Aprovação humana; opt-out em toda primeira mensagem.",
+        "conclusion": "O interesse legítimo se sustenta com as salvaguardas.",
+        "approved_at": "2026-10-04T13:00:00.000Z",
+        "review_due_on": "2027-04-04",
+        "revoked_at": null,
+        "created_at": "2026-10-04T13:00:00.000Z"
+      }
     ],
-    "created_at": "2026-10-02T13:00:00.000Z"
-   }
-  ],
-  "scoring_models": [
-   {
-    "id": "00000000-0000-4000-8000-000000000031",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "version": 1,
-    "weight_fit": 25,
-    "weight_need": 30,
-    "weight_signal": 20,
-    "weight_capacity": 15,
-    "weight_timing": 10,
-    "pursue_priority": 70,
-    "prepare_access_potential": 70,
-    "discard_potential": 40,
-    "min_evidence_coverage": 50,
-    "created_at": "2026-10-02T13:00:00.000Z"
-   }
-  ],
-  "icp_profiles": [
-   {
-    "id": "00000000-0000-4000-8000-000000000010",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "status": "active",
-    "is_demo": false,
-    "created_at": "2026-10-02T13:00:00.000Z",
-    "updated_at": "2026-10-02T13:00:00.000Z"
-   }
-  ],
-  "icp_profile_versions": [
-   {
-    "id": "00000000-0000-4000-8000-000000000011",
-    "icp_id": "00000000-0000-4000-8000-000000000010",
-    "version": 1,
-    "name": "[Sintético] Indústrias médias de SP",
-    "description": "ICP sintético da bancada.",
-    "cnaes": [],
-    "ufs": [
-     "SP"
+    "companies": [
+      {
+        "id": "00000000-0000-4000-8000-000000000100",
+        "display_name": "[Sintético] Metalúrgica Alfa",
+        "legal_name": "[Sintético] Metalúrgica Alfa Ltda",
+        "cnpj": "11222333000181",
+        "primary_domain": "metalurgica-alfa.test",
+        "city": "Campinas",
+        "uf": "SP",
+        "cnae_main": "2599-3/99",
+        "size_band": "epp",
+        "lifecycle": "engaged",
+        "origin": "manual",
+        "last_investigated_at": "2026-10-05T13:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-05T13:00:00.000Z",
+        "updated_at": "2026-10-06T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000101",
+        "display_name": "[Sintético] Empresa já cadastrada",
+        "legal_name": null,
+        "cnpj": null,
+        "primary_domain": "exemplo-bancada.test",
+        "city": null,
+        "uf": null,
+        "cnae_main": null,
+        "size_band": null,
+        "lifecycle": "candidate",
+        "origin": "manual",
+        "last_investigated_at": null,
+        "is_demo": false,
+        "created_at": "2026-10-05T13:00:00.000Z",
+        "updated_at": "2026-10-05T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000102",
+        "display_name": "[Sintético] Têxtil Gama",
+        "legal_name": null,
+        "cnpj": null,
+        "primary_domain": "textil-gama.test",
+        "city": "Americana",
+        "uf": "SP",
+        "cnae_main": null,
+        "size_band": "demais",
+        "lifecycle": "disqualified",
+        "origin": "discovery",
+        "last_investigated_at": null,
+        "is_demo": false,
+        "created_at": "2026-10-05T13:00:00.000Z",
+        "updated_at": "2026-10-09T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000103",
+        "display_name": "[Sintético] Empresa DEMO",
+        "legal_name": null,
+        "cnpj": null,
+        "primary_domain": "demo.test",
+        "city": null,
+        "uf": null,
+        "cnae_main": null,
+        "size_band": null,
+        "lifecycle": "candidate",
+        "origin": "manual",
+        "last_investigated_at": null,
+        "is_demo": true,
+        "created_at": "2026-10-05T13:00:00.000Z",
+        "updated_at": "2026-10-05T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000104",
+        "display_name": "",
+        "legal_name": null,
+        "cnpj": null,
+        "primary_domain": "sem-nome.test",
+        "city": null,
+        "uf": null,
+        "cnae_main": null,
+        "size_band": null,
+        "lifecycle": "disqualified",
+        "origin": "manual",
+        "last_investigated_at": null,
+        "is_demo": false,
+        "created_at": "2026-10-05T13:00:00.000Z",
+        "updated_at": "2026-10-05T13:00:00.000Z"
+      }
     ],
-    "municipalities": [
-     {
-      "name": "Campinas",
-      "uf": "SP"
-     }
+    "suppression_entries": [
+      {
+        "id": "00000000-0000-4000-8000-000000000070",
+        "company_id": "00000000-0000-4000-8000-000000000102",
+        "cnpj_root": null,
+        "domain": "textil-gama.test",
+        "reason": "opt_out",
+        "source": "reply_rule",
+        "lifted_at": null,
+        "lift_reason": null,
+        "created_at": "2026-10-09T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000071",
+        "company_id": "00000000-0000-4000-8000-000000000104",
+        "cnpj_root": null,
+        "domain": "www.sem-nome.test",
+        "reason": "legal_request",
+        "source": "user",
+        "lifted_at": null,
+        "lift_reason": null,
+        "created_at": "2026-10-09T13:00:00.000Z"
+      }
     ],
-    "sizes": [
-     "epp",
-     "demais"
+    "opportunities": [
+      {
+        "id": "00000000-0000-4000-8000-000000000080",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "stage": "contacted",
+        "priority": "high",
+        "value_estimate_cents": 2500000,
+        "value_basis": "Faixa da oferta",
+        "next_action": "Retomar na semana que vem",
+        "next_action_due_at": "2026-10-20T13:00:00.000Z",
+        "lost_reason": null,
+        "source": "company",
+        "closed_at": null,
+        "is_demo": false,
+        "created_at": "2026-10-06T13:00:00.000Z",
+        "updated_at": "2026-10-08T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000081",
+        "company_id": "00000000-0000-4000-8000-000000000102",
+        "offer_id": null,
+        "stage": "lost",
+        "priority": "medium",
+        "value_estimate_cents": null,
+        "value_basis": null,
+        "next_action": null,
+        "next_action_due_at": null,
+        "lost_reason": "Pediu para não ser contatada",
+        "source": "discovery",
+        "closed_at": "2026-10-09T13:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-06T13:00:00.000Z",
+        "updated_at": "2026-10-09T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000082",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "offer_id": "00000000-0000-4000-8000-000000000001",
+        "stage": "identified",
+        "priority": "low",
+        "value_estimate_cents": null,
+        "value_basis": null,
+        "next_action": null,
+        "next_action_due_at": null,
+        "lost_reason": null,
+        "source": "company",
+        "closed_at": null,
+        "is_demo": false,
+        "created_at": "2026-10-07T13:00:00.000Z",
+        "updated_at": "2026-10-07T13:00:00.000Z"
+      }
     ],
-    "min_age_years": 5,
-    "max_age_years": null,
-    "excluded_cnaes": [],
-    "excluded_municipalities": [],
-    "excluded_cnpj_roots": [],
-    "excluded_domains": [],
-    "created_at": "2026-10-02T13:00:00.000Z"
-   }
-  ],
-  "voice_guides": [
-   {
-    "id": "00000000-0000-4000-8000-000000000040",
-    "version": 1,
-    "summary": "[Sintético] Voz direta, calorosa e sem jargão.",
-    "principles": [
-     "Frases curtas",
-     "Um assunto por mensagem"
+    "opportunity_stage_changes": [
+      {
+        "id": "00000000-0000-4000-8000-000000000090",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "from_stage": null,
+        "to_stage": "identified",
+        "note": null,
+        "created_at": "2026-10-06T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000091",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "from_stage": "identified",
+        "to_stage": "approach_ready",
+        "note": "Abordagem preparada.",
+        "created_at": "2026-10-07T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000092",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "from_stage": "approach_ready",
+        "to_stage": "contacted",
+        "note": "Contato feito registrado.",
+        "created_at": "2026-10-08T13:00:00.000Z"
+      }
     ],
-    "avoid": [
-     "Superlativos"
+    "interactions": [
+      {
+        "id": "00000000-0000-4000-8000-000000000200",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "direction": "outbound",
+        "channel": "email",
+        "occurred_at": "2026-10-08T13:00:00.000Z",
+        "summary": null,
+        "body": null,
+        "message_id": "00000000-0000-4000-8000-000000000300",
+        "counterpart_role": "Marketing",
+        "retention_until": "2027-10-01T00:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-08T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000201",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "direction": "inbound",
+        "channel": "email",
+        "occurred_at": "2026-10-10T13:00:00.000Z",
+        "summary": null,
+        "body": "[Sintético] Obrigado pelo contato, podemos conversar mês que vem.\n\nEm 8 de out., Estúdio escreveu:\n> Olá...",
+        "message_id": null,
+        "counterpart_role": "Marketing",
+        "retention_until": "2027-10-01T00:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-10T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000202",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "direction": "note",
+        "channel": "other",
+        "occurred_at": "2026-10-10T13:00:00.000Z",
+        "summary": "[Sintético] Lembrar do evento do setor.",
+        "body": null,
+        "message_id": null,
+        "counterpart_role": null,
+        "retention_until": "2027-10-01T00:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-10T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000203",
+        "opportunity_id": "00000000-0000-4000-8000-000000000081",
+        "company_id": "00000000-0000-4000-8000-000000000102",
+        "direction": "inbound",
+        "channel": "email",
+        "occurred_at": "2026-10-09T13:00:00.000Z",
+        "summary": null,
+        "body": "[Sintético] Por favor, não nos contatem mais.",
+        "message_id": null,
+        "counterpart_role": null,
+        "retention_until": "2026-11-01T00:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-09T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000204",
+        "opportunity_id": "00000000-0000-4000-8000-000000000082",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "direction": "note",
+        "channel": "other",
+        "occurred_at": "2026-10-07T13:00:00.000Z",
+        "summary": "[Sintético] Nota da segunda oportunidade aberta.",
+        "body": null,
+        "message_id": null,
+        "counterpart_role": null,
+        "retention_until": "2027-10-01T00:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-07T13:00:00.000Z"
+      },
+      {
+        "id": "nao-e-um-uuid",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "direction": "note",
+        "channel": "other",
+        "occurred_at": "2026-10-07T13:00:00.000Z",
+        "summary": "[Sintético] Linha com id fora do padrão.",
+        "body": null,
+        "message_id": null,
+        "counterpart_role": null,
+        "retention_until": "2027-10-01T00:00:00.000Z",
+        "is_demo": false,
+        "created_at": "2026-10-07T13:00:00.000Z"
+      }
     ],
-    "good_examples": [],
-    "bad_examples": [],
-    "created_at": "2026-10-01T13:00:00.000Z"
-   }
-  ],
-  "contact_policies": [
-   {
-    "id": "00000000-0000-4000-8000-000000000041",
-    "version": 1,
-    "agency_name": "[Sintético] Estúdio da bancada",
-    "privacy_contact": "privacidade@estudio-bancada.test",
-    "opt_out_text": "Se não quiser mais receber mensagens nossas, responda \"parar\".",
-    "created_at": "2026-10-01T13:00:00.000Z"
-   }
-  ],
-  "proof_assets": [
-   {
-    "id": "00000000-0000-4000-8000-000000000050",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "title": "[Sintético] Case de rebranding",
-    "segment": "Indústria",
-    "summary": "Case sintético da bancada, sem cliente real.",
-    "results": "",
-    "public_ok": false,
-    "consent_ref": "",
-    "is_demo": false,
-    "archived_at": null,
-    "created_at": "2026-10-02T13:00:00.000Z",
-    "updated_at": "2026-10-02T13:00:00.000Z"
-   }
-  ],
-  "legal_basis_assessments": [
-   {
-    "id": "00000000-0000-4000-8000-000000000060",
-    "version": 1,
-    "purpose": "[Sintético] Prospecção B2B 1:1 com aprovação humana.",
-    "legitimate_interest": "Oferecer serviços de marca a empresas com sinal público de necessidade.",
-    "necessity": "Só nome, cargo e e-mail de trabalho de quem cuida da marca.",
-    "data_categories": [
-     "name",
-     "role_title",
-     "work_email"
+    "tasks": [
+      {
+        "id": "00000000-0000-4000-8000-000000000400",
+        "opportunity_id": "00000000-0000-4000-8000-000000000080",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "kind": "follow_up",
+        "title": "Retomar o contato",
+        "notes": null,
+        "due_at": "2026-10-20T13:00:00.000Z",
+        "status": "open",
+        "origin": "user",
+        "completed_at": null,
+        "cancel_reason": null,
+        "is_demo": false,
+        "created_at": "2026-10-08T13:00:00.000Z",
+        "updated_at": "2026-10-08T13:00:00.000Z"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000401",
+        "opportunity_id": "00000000-0000-4000-8000-000000000082",
+        "company_id": "00000000-0000-4000-8000-000000000100",
+        "kind": "research",
+        "title": "Ver o site novo",
+        "notes": null,
+        "due_at": "2026-10-21T13:00:00.000Z",
+        "status": "open",
+        "origin": "user",
+        "completed_at": null,
+        "cancel_reason": null,
+        "is_demo": false,
+        "created_at": "2026-10-07T13:00:00.000Z",
+        "updated_at": "2026-10-07T13:00:00.000Z"
+      }
     ],
-    "data_sources": [
-     "company_website",
-     "user_input"
+    "people": [
+      {
+        "id": "00000000-0000-4000-8000-000000000500",
+        "full_name": "[Sintético] Ana Exemplo",
+        "profession": "Terapeuta ocupacional",
+        "organization_name": null,
+        "uf": "SP",
+        "opted_out_at": "2026-10-11T13:00:00.000Z",
+        "is_demo": false
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000501",
+        "full_name": "[Sintético] Pessoa DEMO",
+        "profession": "Fisioterapeuta",
+        "organization_name": null,
+        "uf": "SP",
+        "opted_out_at": "2026-10-11T13:00:00.000Z",
+        "is_demo": true
+      }
     ],
-    "expectations": "Profissionais de marketing esperam contato comercial sobre marca.",
-    "risks": "Incômodo; dado desatualizado. IA local (Ollama) no computador da agência.",
-    "safeguards": "Aprovação humana; opt-out em toda primeira mensagem.",
-    "conclusion": "O interesse legítimo se sustenta com as salvaguardas.",
-    "approved_at": "2026-10-04T13:00:00.000Z",
-    "review_due_on": "2027-04-04",
-    "revoked_at": null,
-    "created_at": "2026-10-04T13:00:00.000Z"
-   }
-  ],
-  "companies": [
-   {
-    "id": "00000000-0000-4000-8000-000000000100",
-    "display_name": "[Sintético] Metalúrgica Alfa",
-    "legal_name": "[Sintético] Metalúrgica Alfa Ltda",
-    "cnpj": "11222333000181",
-    "primary_domain": "metalurgica-alfa.test",
-    "city": "Campinas",
-    "uf": "SP",
-    "cnae_main": "2599-3/99",
-    "size_band": "epp",
-    "lifecycle": "engaged",
-    "origin": "manual",
-    "last_investigated_at": "2026-10-05T13:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-05T13:00:00.000Z",
-    "updated_at": "2026-10-06T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000101",
-    "display_name": "[Sintético] Empresa já cadastrada",
-    "legal_name": null,
-    "cnpj": null,
-    "primary_domain": "exemplo-bancada.test",
-    "city": null,
-    "uf": null,
-    "cnae_main": null,
-    "size_band": null,
-    "lifecycle": "candidate",
-    "origin": "manual",
-    "last_investigated_at": null,
-    "is_demo": false,
-    "created_at": "2026-10-05T13:00:00.000Z",
-    "updated_at": "2026-10-05T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000102",
-    "display_name": "[Sintético] Têxtil Gama",
-    "legal_name": null,
-    "cnpj": null,
-    "primary_domain": "textil-gama.test",
-    "city": "Americana",
-    "uf": "SP",
-    "cnae_main": null,
-    "size_band": "demais",
-    "lifecycle": "disqualified",
-    "origin": "discovery",
-    "last_investigated_at": null,
-    "is_demo": false,
-    "created_at": "2026-10-05T13:00:00.000Z",
-    "updated_at": "2026-10-09T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000103",
-    "display_name": "[Sintético] Empresa DEMO",
-    "legal_name": null,
-    "cnpj": null,
-    "primary_domain": "demo.test",
-    "city": null,
-    "uf": null,
-    "cnae_main": null,
-    "size_band": null,
-    "lifecycle": "candidate",
-    "origin": "manual",
-    "last_investigated_at": null,
-    "is_demo": true,
-    "created_at": "2026-10-05T13:00:00.000Z",
-    "updated_at": "2026-10-05T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000104",
-    "display_name": "",
-    "legal_name": null,
-    "cnpj": null,
-    "primary_domain": "sem-nome.test",
-    "city": null,
-    "uf": null,
-    "cnae_main": null,
-    "size_band": null,
-    "lifecycle": "disqualified",
-    "origin": "manual",
-    "last_investigated_at": null,
-    "is_demo": false,
-    "created_at": "2026-10-05T13:00:00.000Z",
-    "updated_at": "2026-10-05T13:00:00.000Z"
-   }
-  ],
-  "suppression_entries": [
-   {
-    "id": "00000000-0000-4000-8000-000000000070",
-    "company_id": "00000000-0000-4000-8000-000000000102",
-    "cnpj_root": null,
-    "domain": "textil-gama.test",
-    "reason": "opt_out",
-    "source": "reply_rule",
-    "lifted_at": null,
-    "lift_reason": null,
-    "created_at": "2026-10-09T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000071",
-    "company_id": "00000000-0000-4000-8000-000000000104",
-    "cnpj_root": null,
-    "domain": "www.sem-nome.test",
-    "reason": "legal_request",
-    "source": "user",
-    "lifted_at": null,
-    "lift_reason": null,
-    "created_at": "2026-10-09T13:00:00.000Z"
-   }
-  ],
-  "opportunities": [
-   {
-    "id": "00000000-0000-4000-8000-000000000080",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "stage": "contacted",
-    "priority": "high",
-    "value_estimate_cents": 2500000,
-    "value_basis": "Faixa da oferta",
-    "next_action": "Retomar na semana que vem",
-    "next_action_due_at": "2026-10-20T13:00:00.000Z",
-    "lost_reason": null,
-    "source": "company",
-    "closed_at": null,
-    "is_demo": false,
-    "created_at": "2026-10-06T13:00:00.000Z",
-    "updated_at": "2026-10-08T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000081",
-    "company_id": "00000000-0000-4000-8000-000000000102",
-    "offer_id": null,
-    "stage": "lost",
-    "priority": "medium",
-    "value_estimate_cents": null,
-    "value_basis": null,
-    "next_action": null,
-    "next_action_due_at": null,
-    "lost_reason": "Pediu para não ser contatada",
-    "source": "discovery",
-    "closed_at": "2026-10-09T13:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-06T13:00:00.000Z",
-    "updated_at": "2026-10-09T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000082",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "offer_id": "00000000-0000-4000-8000-000000000001",
-    "stage": "identified",
-    "priority": "low",
-    "value_estimate_cents": null,
-    "value_basis": null,
-    "next_action": null,
-    "next_action_due_at": null,
-    "lost_reason": null,
-    "source": "company",
-    "closed_at": null,
-    "is_demo": false,
-    "created_at": "2026-10-07T13:00:00.000Z",
-    "updated_at": "2026-10-07T13:00:00.000Z"
-   }
-  ],
-  "opportunity_stage_changes": [
-   {
-    "id": "00000000-0000-4000-8000-000000000090",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "from_stage": null,
-    "to_stage": "identified",
-    "note": null,
-    "created_at": "2026-10-06T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000091",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "from_stage": "identified",
-    "to_stage": "approach_ready",
-    "note": "Abordagem preparada.",
-    "created_at": "2026-10-07T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000092",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "from_stage": "approach_ready",
-    "to_stage": "contacted",
-    "note": "Contato feito registrado.",
-    "created_at": "2026-10-08T13:00:00.000Z"
-   }
-  ],
-  "interactions": [
-   {
-    "id": "00000000-0000-4000-8000-000000000200",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "direction": "outbound",
-    "channel": "email",
-    "occurred_at": "2026-10-08T13:00:00.000Z",
-    "summary": null,
-    "body": null,
-    "message_id": "00000000-0000-4000-8000-000000000300",
-    "counterpart_role": "Marketing",
-    "retention_until": "2027-10-01T00:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-08T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000201",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "direction": "inbound",
-    "channel": "email",
-    "occurred_at": "2026-10-10T13:00:00.000Z",
-    "summary": null,
-    "body": "[Sintético] Obrigado pelo contato, podemos conversar mês que vem.\n\nEm 8 de out., Estúdio escreveu:\n> Olá...",
-    "message_id": null,
-    "counterpart_role": "Marketing",
-    "retention_until": "2027-10-01T00:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-10T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000202",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "direction": "note",
-    "channel": "other",
-    "occurred_at": "2026-10-10T13:00:00.000Z",
-    "summary": "[Sintético] Lembrar do evento do setor.",
-    "body": null,
-    "message_id": null,
-    "counterpart_role": null,
-    "retention_until": "2027-10-01T00:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-10T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000203",
-    "opportunity_id": "00000000-0000-4000-8000-000000000081",
-    "company_id": "00000000-0000-4000-8000-000000000102",
-    "direction": "inbound",
-    "channel": "email",
-    "occurred_at": "2026-10-09T13:00:00.000Z",
-    "summary": null,
-    "body": "[Sintético] Por favor, não nos contatem mais.",
-    "message_id": null,
-    "counterpart_role": null,
-    "retention_until": "2026-11-01T00:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-09T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000204",
-    "opportunity_id": "00000000-0000-4000-8000-000000000082",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "direction": "note",
-    "channel": "other",
-    "occurred_at": "2026-10-07T13:00:00.000Z",
-    "summary": "[Sintético] Nota da segunda oportunidade aberta.",
-    "body": null,
-    "message_id": null,
-    "counterpart_role": null,
-    "retention_until": "2027-10-01T00:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-07T13:00:00.000Z"
-   },
-   {
-    "id": "nao-e-um-uuid",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "direction": "note",
-    "channel": "other",
-    "occurred_at": "2026-10-07T13:00:00.000Z",
-    "summary": "[Sintético] Linha com id fora do padrão.",
-    "body": null,
-    "message_id": null,
-    "counterpart_role": null,
-    "retention_until": "2027-10-01T00:00:00.000Z",
-    "is_demo": false,
-    "created_at": "2026-10-07T13:00:00.000Z"
-   }
-  ],
-  "tasks": [
-   {
-    "id": "00000000-0000-4000-8000-000000000400",
-    "opportunity_id": "00000000-0000-4000-8000-000000000080",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "kind": "follow_up",
-    "title": "Retomar o contato",
-    "notes": null,
-    "due_at": "2026-10-20T13:00:00.000Z",
-    "status": "open",
-    "origin": "user",
-    "completed_at": null,
-    "cancel_reason": null,
-    "is_demo": false,
-    "created_at": "2026-10-08T13:00:00.000Z",
-    "updated_at": "2026-10-08T13:00:00.000Z"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000401",
-    "opportunity_id": "00000000-0000-4000-8000-000000000082",
-    "company_id": "00000000-0000-4000-8000-000000000100",
-    "kind": "research",
-    "title": "Ver o site novo",
-    "notes": null,
-    "due_at": "2026-10-21T13:00:00.000Z",
-    "status": "open",
-    "origin": "user",
-    "completed_at": null,
-    "cancel_reason": null,
-    "is_demo": false,
-    "created_at": "2026-10-07T13:00:00.000Z",
-    "updated_at": "2026-10-07T13:00:00.000Z"
-   }
-  ],
-  "people": [
-   {
-    "id": "00000000-0000-4000-8000-000000000500",
-    "full_name": "[Sintético] Ana Exemplo",
-    "profession": "Terapeuta ocupacional",
-    "organization_name": null,
-    "uf": "SP",
-    "opted_out_at": "2026-10-11T13:00:00.000Z",
-    "is_demo": false
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000501",
-    "full_name": "[Sintético] Pessoa DEMO",
-    "profession": "Fisioterapeuta",
-    "organization_name": null,
-    "uf": "SP",
-    "opted_out_at": "2026-10-11T13:00:00.000Z",
-    "is_demo": true
-   }
-  ],
-  "person_suppressions": [
-   {
-    "id": "00000000-0000-4000-8000-000000000510",
-    "kind": "identity",
-    "reason": "opt_out"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000511",
-    "kind": "identity",
-    "reason": "opt_out"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000512",
-    "kind": "identity",
-    "reason": "erasure_request"
-   },
-   {
-    "id": "00000000-0000-4000-8000-000000000513",
-    "kind": "email",
-    "reason": "opt_out"
-   }
-  ],
-  "outbound_messages": [
-   {
-    "id": "00000000-0000-4000-8000-000000000300",
-    "kind": "initial_email",
-    "channel": "email",
-    "subject": "[Sintético] A marca da Alfa",
-    "body": "[Sintético] Olá! Vi que a Alfa abriu uma nova unidade...",
-    "status": "approved"
-   }
-  ]
- }
+    "person_suppressions": [
+      {
+        "id": "00000000-0000-4000-8000-000000000510",
+        "kind": "identity",
+        "reason": "opt_out"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000511",
+        "kind": "identity",
+        "reason": "opt_out"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000512",
+        "kind": "identity",
+        "reason": "erasure_request"
+      },
+      {
+        "id": "00000000-0000-4000-8000-000000000513",
+        "kind": "email",
+        "reason": "opt_out"
+      }
+    ],
+    "outbound_messages": [
+      {
+        "id": "00000000-0000-4000-8000-000000000300",
+        "kind": "initial_email",
+        "channel": "email",
+        "subject": "[Sintético] A marca da Alfa",
+        "body": "[Sintético] Olá! Vi que a Alfa abriu uma nova unidade...",
+        "status": "approved"
+      }
+    ]
+  }
 }
