@@ -48,12 +48,16 @@ export default defineConfig(
       '**/node_modules/**',
       '**/.next/**',
       '**/.turbo/**',
+      // Saída do tsc (apps/desktop, ignorada pelo git como os demais dist/).
+      '**/dist/**',
       '**/playwright-report/**',
       '**/test-results/**',
       '**/next-env.d.ts',
       'docs/**',
       // Cópias de trabalho de sessões paralelas do Claude Code: cada uma roda o próprio lint.
       '.claude/**',
+      // Domínio empacotado para o app novo (gerado por apps/prospector-claude/scripts/gerar-dominio.mjs).
+      'apps/prospector-claude/js/vendor/**',
     ],
   },
   js.configs.recommended,
@@ -72,12 +76,55 @@ export default defineConfig(
   {
     files: ['**/*.mjs'],
     languageOptions: {
-      globals: { process: 'readonly', console: 'readonly', URL: 'readonly' },
+      globals: { process: 'readonly', console: 'readonly', URL: 'readonly', Buffer: 'readonly' },
+    },
+  },
+  {
+    // App novo (ADR-0022): módulos ES que rodam na página do artefato no claude.ai e na bancada
+    // local (test/). `claude` é o objeto que o claude.ai põe na página do artefato.
+    files: ['apps/prospector-claude/**/*.js'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: Object.fromEntries(
+        [
+          'atob',
+          'Blob',
+          'btoa',
+          'claude',
+          'clearInterval',
+          'clearTimeout',
+          'console',
+          'crypto',
+          'CSS',
+          'document',
+          'fetch',
+          'FormData',
+          'HashChangeEvent',
+          'history',
+          'HTMLElement',
+          'location',
+          'navigator',
+          'Node',
+          'queueMicrotask',
+          'requestAnimationFrame',
+          'setInterval',
+          'setTimeout',
+          'structuredClone',
+          'TextDecoder',
+          'TextEncoder',
+          'URL',
+          'window',
+        ].map((name) => [name, 'readonly']),
+      ),
     },
   },
   {
     // Avaliações e testes contra o Ollama real imprimem o relatório no terminal.
-    files: ['packages/agents/evals/**', 'packages/agents/tests/live/**'],
+    files: [
+      'packages/agents/evals/**',
+      'packages/agents/tests/live/**',
+      'packages/application/evals/**',
+    ],
     rules: { 'no-console': 'off' },
   },
   {
@@ -160,6 +207,34 @@ export default defineConfig(
     },
   },
   {
+    files: ['packages/integrations/src/**'],
+    rules: {
+      'no-restricted-imports': restrict(
+        [
+          '@prospector/db',
+          '@prospector/domain',
+          '@prospector/agents',
+          '@prospector/ui',
+          '@prospector/web',
+          ...INFRA,
+        ],
+        'integrations implementa portas de application com provedores externos; não conhece banco, regras de domínio, IA nem UI (ADR-0001).',
+      ),
+    },
+  },
+  {
+    // Janela de desktop (ADR-0018): sem pacotes do Prospector nem de infraestrutura; o app é
+    // alcançado por HTTP local. A lista fechada (só `electron`, `node:*` e arquivos dela) fica em
+    // scripts/check-boundaries.mjs.
+    files: ['apps/desktop/src/**'],
+    rules: {
+      'no-restricted-imports': restrict(
+        ['@prospector/*', ...INFRA],
+        'desktop é só a janela: fala com o app por http://127.0.0.1:3210, sem importar pacotes do Prospector (ADR-0018).',
+      ),
+    },
+  },
+  {
     files: ['packages/ui/src/**'],
     rules: {
       'no-restricted-imports': restrict(
@@ -194,8 +269,14 @@ export default defineConfig(
     ignores: [COMPOSITION_ROOT],
     rules: {
       'no-restricted-imports': restrict(
-        ['@prospector/db', '@prospector/agents', '@prospector/application/memory', '@supabase/*'],
-        'A web acessa dados e IA só pela raiz de composição (src/server/container.ts): @prospector/db, @prospector/agents e os adaptadores em memória só lá, Supabase só dentro de @prospector/db (ADR-0001, ADR-0007, ADR-0008, ADR-0009).',
+        [
+          '@prospector/db',
+          '@prospector/agents',
+          '@prospector/integrations',
+          '@prospector/application/memory',
+          '@supabase/*',
+        ],
+        'A web acessa dados, IA e provedores externos só pela raiz de composição (src/server/container.ts): @prospector/db, @prospector/agents, @prospector/integrations e os adaptadores em memória só lá, Supabase só dentro de @prospector/db (ADR-0001, ADR-0007, ADR-0008, ADR-0009).',
       ),
     },
   },
