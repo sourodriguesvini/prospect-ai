@@ -25,6 +25,7 @@
 | 15 | [15-motor-de-inteligencia.md](15-motor-de-inteligencia.md) | Diagnóstico do motor de inteligência comercial e plano por fases (diretriz de 2026-11-26) |
 | 16 | [16-prontidao-operacional.md](16-prontidao-operacional.md) | Inventário de dependências e integrações conferido contra a configuração real; bloqueios |
 | 17 | [17-entrega-motor-de-inteligencia.md](17-entrega-motor-de-inteligencia.md) | Entrega da diretriz de 2026-11-26 ao responsável pelo produto: mapa de capacidades, modelo de compatibilidade, fluxos, testes, limitações e decisões pendentes |
+| 18 | [18-prospector-claude-paridade.md](18-prospector-claude-paridade.md) | Prospector Claude (artefato com o Claude Code): estrutura do app, mapa de paridade com o Prospector atual, fatias A1 a A8 e critérios de aceite |
 
 ## Decisões arquiteturais (ADRs)
 
@@ -51,6 +52,7 @@
 | [0019](adr/0019-motor-de-inteligencia-comercial.md) | Motor de inteligência comercial: perfis, acontecimentos e tese | Aceito |
 | [0020](adr/0020-pesquisa-extensa-do-copiloto.md) | Pesquisa extensa do Copiloto: regra antes do modelo, lotes duráveis e pessoas protegidas por chave | Aceito |
 | [0021](adr/0021-oferta-opcional-e-proposta-pela-tese.md) | Oferta opcional, proposta pela tese e barreira de coerência antes de gerar | Aceito |
+| [0022](adr/0022-artefato-com-claude-code-e-armazenamento-no-claude-ai.md) | Prospector como artefato instalável, com o Claude Code do usuário como motor e os dados no claude.ai | Aceito |
 
 ## Pesquisa de viabilidade (fontes oficiais, consultadas em 2026-11-09)
 

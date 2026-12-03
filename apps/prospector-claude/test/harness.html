@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Prospector (teste local)</title>
+    <link rel="stylesheet" href="../css/app.css" />
+  </head>
+  <body>
+    <!--
+      Bancada de teste local (não é publicada): mesma moldura do index.html, com um banco em
+      memória e um motor simulado que reproduz saídas gravadas do Claude Code, uma por tarefa
+      (test/fixtures/analise-gravada.jsonl, descoberta-gravada.jsonl e descoberta-clinicas.jsonl, gravadas
+      do Claude Code real; abordagem-, mensagem-, resposta- e pessoas-sintetica.jsonl e
+      copiloto-sintetico.jsonl, escritas à mão e marcadas com synthetic: true).
+      Nada aqui fala com o
+      claude.ai nem roda programas.
+    -->
+    <div class="frame">
+      <header class="mobile-top">
+        <button
+          id="btn-menu"
+          class="round"
+          type="button"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="menu-lateral"
+        >
+          ≡
+        </button>
+        <a class="brand-pill" href="#hoje">Prospector</a>
+        <button id="btn-search" class="round push" type="button" aria-label="Buscar ou ir para">
+          ⌕
+        </button>
+      </header>
+      <div class="scrim" data-open="false" aria-hidden="true"></div>
+      <div
+        id="menu-lateral"
+        class="sidebar"
+        role="complementary"
+        aria-label="Menu lateral"
+        data-open="false"
+      ></div>
+      <main id="conteudo" tabindex="-1">
+        <div id="engine-slot"></div>
+        <div id="view" style="display: grid; gap: 16px"></div>
+      </main>
+    </div>
+    <script type="module">
+      import { createMockClaude } from './mock-claude.js';
+      globalThis.claude = createMockClaude({
+        fixtures: {
+          analise: './fixtures/analise-gravada.jsonl',
+          abordagem: './fixtures/abordagem-sintetica.jsonl',
+          mensagem: './fixtures/mensagem-sintetica.jsonl',
+          resposta: './fixtures/resposta-sintetica.jsonl',
+          copiloto: './fixtures/copiloto-sintetico.jsonl',
+          pessoas: './fixtures/pessoas-sintetica.jsonl',
+          marca: './fixtures/marca-sintetica.jsonl',
+          // ?descoberta=clinicas repete a pesquisa com poucos resultados.
+          descoberta: `./fixtures/descoberta-${new URLSearchParams(location.search).get('descoberta') === 'clinicas' ? 'clinicas' : 'gravada'}.jsonl`,
+        },
+        speed: Number(new URLSearchParams(location.search).get('ritmo') || 40),
+        // ?navegador=1 simula o app aberto no claude.ai pelo navegador (sem acesso ao computador).
+        browserOnly: new URLSearchParams(location.search).has('navegador'),
+      });
+      await import('../js/main.js');
+    </script>
+  </body>
+</html>

@@ -18,3 +18,6 @@ packages/agents/prompts/
 
 # páginas e itens gerados pela revisão humana (pnpm review:quality)
 packages/application/evals/review/results/
+
+# domínio empacotado para o app novo (gerado por scripts/gerar-dominio.mjs)
+apps/prospector-claude/js/vendor/
