@@ -11,6 +11,8 @@
  * Motor comercial (diretriz 2026-11-26): perfis, catálogo, acontecimentos, fontes, linha do tempo
  *   e tese de compatibilidade.
  * Pesquisa extensa do Copiloto (Partes 6.3 a 6.5): pedido, plano por região e extração literal.
+ * Evolução estratégica (doc 19): base das conclusões, geografia e concorrência, hipóteses,
+ *   viabilidade, qualificação em 8 dimensões, decisão de continuidade e estratégia de abordagem.
  */
 export * from './commercial';
 export * from './company/cnpj-in-text';
@@ -29,3 +31,4 @@ export * from './strategy/readiness';
 export * from './strategy/rules';
 export * from './discovery';
 export * from './research';
+export * from './strategic';

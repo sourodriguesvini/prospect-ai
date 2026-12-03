@@ -183,7 +183,10 @@ function createDesktop({ fixtures, speed }) {
           stdout: { on: (ev, fn) => out[ev]?.push(fn) },
           stderr: { on: (ev, fn) => err[ev]?.push(fn) },
           stdin: {
-            write: async () => {},
+            // Guarda o pedido (o prompt do usuário vai pela entrada padrão) para a bancada conferir.
+            write: async (data) => {
+              (globalThis.__stdin ||= []).push(String(data));
+            },
             end: async () => {
               const text = await fetch(fixtureFor(fixtures, args)).then((r) => r.text());
               const lines = text.split('\n').filter(Boolean);

@@ -12,6 +12,7 @@ import {
   VERDICTS,
   isBlockedHost,
 } from './catalog.js';
+import { stripAccents } from '../vendor/dominio.js';
 import { hostOf, list, nowIso, oneOf, str, todayLocal, urlKey } from './dom.js';
 
 const clean = (items, max, size) =>
@@ -199,6 +200,18 @@ export function verify(result, sources, today = todayLocal()) {
   result.warnings = warnings;
   result.checkedAt = nowIso();
   return result;
+}
+
+const comparable = (text) =>
+  ` ${stripAccents(String(text || ''))
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()} `;
+
+/** O trecho aparece, letra por letra (sem acento, caixa e pontuação), no texto recebido? */
+export function quoteFound(quote, text) {
+  const q = comparable(quote).trim();
+  return q.length >= 12 && comparable(text).includes(` ${q} `);
 }
 
 /** Corta o documento até caber no limite de 256 KiB do armazenamento (com folga). */

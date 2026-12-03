@@ -11,7 +11,7 @@
       Bancada de teste local (não é publicada): mesma moldura do index.html, com um banco em
       memória e um motor simulado que reproduz saídas gravadas do Claude Code, uma por tarefa
       (test/fixtures/analise-gravada.jsonl, descoberta-gravada.jsonl e descoberta-clinicas.jsonl, gravadas
-      do Claude Code real; abordagem-, mensagem-, resposta- e pessoas-sintetica.jsonl e
+      do Claude Code real; analise-v2-, revisao-, abordagem-, mensagem-, resposta- e pessoas-sintetica.jsonl e
       copiloto-sintetico.jsonl, escritas à mão e marcadas com synthetic: true).
       Nada aqui fala com o
       claude.ai nem roda programas.
@@ -50,7 +50,10 @@
       import { createMockClaude } from './mock-claude.js';
       globalThis.claude = createMockClaude({
         fixtures: {
-          analise: './fixtures/analise-gravada.jsonl',
+          // A investigação usa o analise/v2 (sintético, cenário Jaboticabal); ?analise=gravada
+          // repete a saída real do analise/v1 para conferir a compatibilidade com análises antigas.
+          analise: `./fixtures/${new URLSearchParams(location.search).get('analise') === 'gravada' ? 'analise-gravada' : 'analise-v2-sintetica'}.jsonl`,
+          revisao: './fixtures/revisao-sintetica.jsonl',
           abordagem: './fixtures/abordagem-sintetica.jsonl',
           mensagem: './fixtures/mensagem-sintetica.jsonl',
           resposta: './fixtures/resposta-sintetica.jsonl',

@@ -37,6 +37,8 @@ describe('hosts', () => {
   it('classifica redes sociais, guias, notícias, vagas e governo', () => {
     expect(hostCategory('br.linkedin.com')).toBe('social');
     expect(hostCategory('www.doctoralia.com.br')).toBe('directory');
+    // Agregador de encartes: na E7 virou "site" de um concorrente.
+    expect(hostCategory('www.tiendeo.com.br')).toBe('directory');
     expect(hostCategory('g1.globo.com')).toBe('news');
     expect(hostCategory('empresa.gupy.io')).toBe('job_board');
     expect(hostCategory('ribeiraopreto.sp.gov.br')).toBe('government');

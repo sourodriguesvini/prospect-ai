@@ -267,6 +267,19 @@ function contentText(content) {
   return '';
 }
 
+/**
+ * O Windows aceita até 32 767 caracteres na linha de comando, e o esquema JSON vai nela (aspas
+ * viram \"). Folga para o caminho do executável e variações.
+ */
+export const MAX_COMMAND_LINE = 31000;
+
+export function commandLineLength(args, exe = engine.path || '') {
+  return args.reduce(
+    (total, arg) => total + 3 + String(arg).length + (String(arg).match(/"/g) || []).length,
+    String(exe).length,
+  );
+}
+
 function buildArgs({ promptPath, schema, tools, partial, readDir, blockedHosts }) {
   const args = ['-p', '--output-format', 'stream-json', '--verbose'];
   if (partial) args.push('--include-partial-messages');
@@ -308,6 +321,11 @@ function explainFailure(run) {
     `result=${String(run.result?.result || '').slice(0, 300)}`,
   ].join(' | ');
   if (run.timedOut) return { error: 'A tarefa passou do tempo limite e foi interrompida.', detail };
+  if (run.overBudget)
+    return {
+      error: 'A tarefa passou do limite de buscas e páginas e foi interrompida. Tente de novo.',
+      detail,
+    };
   if (/not logged in|please run \/login|oauth|authenticat|invalid api key|401/.test(text)) {
     return {
       error: 'O Claude Code não está conectado à sua conta. Use "Entrar na conta" no topo.',
@@ -347,11 +365,24 @@ export function runClaude({
   readDir = null,
   cwd = null,
   blockedHosts = [],
+  budget = null,
 }) {
   if (!canRun()) throw new Error('O motor não está pronto ou já há uma tarefa em andamento.');
   if (tools.some((t) => FILE_TOOLS.includes(t)) && !folderRule(readDir))
     throw new Error(
       'A pasta de dados do Copiloto não pôde ser protegida; a leitura de arquivos ficou desligada.',
+    );
+  const planned = buildArgs({
+    promptPath: `${engine.workdir}\\${promptFile}`,
+    schema,
+    tools,
+    partial,
+    readDir,
+    blockedHosts,
+  });
+  if (commandLineLength(planned) > MAX_COMMAND_LINE)
+    throw new Error(
+      'O pedido ficou grande demais para a linha de comando do Claude Code. Avise o suporte do app.',
     );
   const run = {
     task,
@@ -382,6 +413,7 @@ export function runClaude({
     finished: false,
     canceled: false,
     timedOut: false,
+    overBudget: false,
     blockedApiKey: false,
     proc: null,
     code: null,
@@ -397,6 +429,18 @@ export function runClaude({
     });
     if (run.log.length > 200) run.log.shift();
     bus.emit('run');
+  };
+
+  // Orçamento de pesquisa da tarefa (o prompt pede; aqui se garante): passou do dobro, para.
+  const checkBudget = () => {
+    if (!budget || run.overBudget) return;
+    const over =
+      (budget.searches && run.searches.length > budget.searches * 2) ||
+      (budget.pages && run.pages.length > budget.pages * 2);
+    if (!over) return;
+    run.overBudget = true;
+    log('fail', 'Passou do limite de buscas e páginas desta tarefa. Interrompendo.');
+    run.proc?.kill().catch(() => {});
   };
 
   const handle = (event) => {
@@ -445,10 +489,12 @@ export function runClaude({
           } else if (block.name === 'WebSearch') {
             run.searches.push(str(input.query, 200));
             log('search', input.query);
+            checkBudget();
           } else if (block.name === 'WebFetch') {
             run.toolUrls[block.id] = String(input.url || '');
             run.pages.push({ url: str(input.url, 500), ok: null });
             log('fetch', input.url);
+            checkBudget();
           } else if (block.name === 'StructuredOutput') {
             run.structured = input;
             log('info', 'Montando o resultado.');

@@ -2,7 +2,7 @@
 // (estratégia, mensagens, conversa, follow-ups, etapa, detalhes, "Não contatar") e o pedido de
 // abordagem. Rotas: #conversas, #conversas-andamento, #conversas-funil, #aprovacoes,
 // #oportunidade-<id>, #abordagem-<empresa>. Textos como no Prospector (apps/web, conversas).
-import { formatDate, formatWhen, h, plural, todayLocal } from '../lib/dom.js';
+import { formatDate, formatDay, formatWhen, h, plural, todayLocal } from '../lib/dom.js';
 import { canRun, engine } from '../lib/engine.js';
 import {
   area,
@@ -38,6 +38,7 @@ import {
   cancelRelationshipRun,
   cancelTask,
   changeStage,
+  holdText,
   completeTask,
   contactStateOf,
   createTask,
@@ -50,6 +51,7 @@ import {
   gateOf,
   interactionsOf,
   issuesOf,
+  persuasionOf,
   latestDossier,
   LOCKED_SUPPRESSION_REASONS,
   liftSuppression,
@@ -97,14 +99,19 @@ import {
 } from '../ui/parts.js';
 import { gatePanel } from '../ui/readiness.js';
 import {
+  APPROACH_DEPTH_LABELS,
   APPROACH_OBJECTIVE_LABELS,
+  APPROACH_STYLE_LABELS,
   ATTENTION_LABELS,
+  INTERLOCUTOR_FUNCTION_LABELS,
+  LOSS_REASON_LABELS,
   INTERACTION_DIRECTION_LABELS,
   MESSAGE_CHANNEL_LABELS,
   MESSAGE_KIND_LABELS,
   MESSAGE_TONE_LABELS,
   OPPORTUNITY_PRIORITY_LABELS,
   OPPORTUNITY_STAGE_LABELS,
+  PROSPECT_DECISION_LABELS,
   REPLY_CLASSIFICATION_LABELS,
   REPLY_CONFIDENCE_LABELS,
   SUPPRESSION_REASON_LABELS,
@@ -716,6 +723,23 @@ function approvalsView(s, render) {
   ];
 }
 
+/** Avisos de persuasão antiética (Parte 13): não impedem a aprovação, pedem releitura. */
+function persuasionBox(m) {
+  const found = persuasionOf(m);
+  return found.length
+    ? h(
+        'div',
+        { class: 'box' },
+        h('strong', {}, 'Vale reler o tom (não impede a aprovação):'),
+        h(
+          'ul',
+          {},
+          found.map((i) => h('li', {}, `${i.message} Trecho: "${i.excerpt}".`)),
+        ),
+      )
+    : null;
+}
+
 function reviewItem(m, s, render) {
   const o = opportunityById(m.opportunityId);
   const issues = issuesOf(m);
@@ -752,6 +776,7 @@ function reviewItem(m, s, render) {
           ),
         )
       : null,
+    persuasionBox(m),
     h(
       'div',
       { class: 'actions-row' },
@@ -892,6 +917,9 @@ function strategyCard(o, s, render) {
   const p = c.proposal;
   const ev = new Map((plan.evidence || []).map((e) => [e.ref, e]));
   const caseByRef = new Map((plan.cases || []).map((k) => [k.ref, k]));
+  // A empresa foi investigada de novo depois da estratégia: ela pode não valer mais.
+  const lastAnalysisAt = companyById(o.companyId)?.lastAnalysisAt;
+  const stale = Boolean(lastAnalysisAt && plan.createdAt && lastAnalysisAt > plan.createdAt);
   return card(
     'Estratégia',
     {
@@ -905,6 +933,13 @@ function strategyCard(o, s, render) {
         }),
       ].filter(Boolean),
     },
+    stale
+      ? h(
+          'div',
+          { class: 'box warn', role: 'status' },
+          `A empresa foi investigada de novo em ${formatWhen(lastAnalysisAt)}, depois desta estratégia. Confira se ela ainda vale ou prepare de novo antes de aprovar.`,
+        )
+      : null,
     h(
       'div',
       { class: 'pairs' },
@@ -921,6 +956,24 @@ function strategyCard(o, s, render) {
             'Ângulo da tese',
             `${c.thesisBasis.title} (${CHOICE_LABELS[c.thesisBasis.choice] || c.thesisBasis.choice})`,
           )
+        : null,
+      c.strategic
+        ? pair(
+            'Tipo de abordagem',
+            `${c.strategic.depth} · ${APPROACH_DEPTH_LABELS[c.strategic.depth]}${c.strategic.exploratory ? ' (exploratória)' : ''}`,
+          )
+        : null,
+      c.strategic
+        ? pair('Estilo', APPROACH_STYLE_LABELS[c.strategic.style] || c.strategic.style)
+        : null,
+      c.strategic
+        ? pair(
+            'Função indicada no dossiê',
+            INTERLOCUTOR_FUNCTION_LABELS[c.strategic.interlocutor] || c.strategic.interlocutor,
+          )
+        : null,
+      c.strategic
+        ? pair('Decisão do dossiê', PROSPECT_DECISION_LABELS[c.strategic.decision] || '')
         : null,
     ),
     h('p', { class: 'lead' }, c.argument),
@@ -1113,6 +1166,7 @@ function threadItem(m, o, s, render) {
           ),
         )
       : null,
+    status === 'draft' ? persuasionBox(m) : null,
     status === 'approved' ? h('p', { class: 'small' }, usability(m)) : null,
     approval?.usedAt
       ? h(
@@ -1756,8 +1810,39 @@ function taskForm(o, s, render) {
   return form;
 }
 
+/** Motivo sugerido quando a última resposta interpretada é recusa ou pedido para parar. */
+const LOSS_BY_CLASSIFICATION = {
+  refusal: 'declared_no_interest',
+  stop_request: 'communication_restriction',
+};
+
 function stageCard(o, s, render) {
   const history = stagesOf(o.id).slice(0, 12);
+  const suggestedLoss = s.open === 'stage' ? LOSS_BY_CLASSIFICATION[o.lastClassification] : null;
+  // Motivo e detalhe só aparecem quando a etapa escolhida é "Perdida".
+  const lossSlot = h(
+    'div',
+    { class: 'stack-tight' },
+    field(
+      'Motivo da perda',
+      select(
+        'lossCode',
+        [['', 'Escolha o motivo'], ...Object.entries(LOSS_REASON_LABELS)],
+        o.lossCode || suggestedLoss || '',
+      ),
+      {
+        path: 'lossCode',
+        hint: 'Recusa, orçamento e concorrente pedem a resposta da empresa registrada (resposta automática não conta); "sem resposta" pede ao menos dois contatos feitos e o prazo sem resposta, e não vale se a empresa recusou.',
+      },
+    ),
+    field(
+      'Detalhe do motivo (obrigatório em "Outro motivo")',
+      input('lostReason', o.lossCode ? o.lossDetail || '' : o.lostReason || '', {
+        maxlength: 300,
+      }),
+      { path: 'lostReason', hint: 'Fica guardado com o motivo; não entra em mensagem nenhuma.' },
+    ),
+  );
   const form = h(
     'form',
     { class: 'form' },
@@ -1768,12 +1853,11 @@ function stageCard(o, s, render) {
         STAGE_ORDER.map((k) => [k, OPPORTUNITY_STAGE_LABELS[k]]),
         s.open === 'stage' ? 'lost' : o.stage,
       ),
+      {
+        hint: 'Avançar pede o que a etapa supõe: contato feito registrado para "Contatada"; resposta da empresa registrada para conversa, reunião, proposta e venda.',
+      },
     ),
-    field(
-      'Motivo da perda (para "Perdida")',
-      input('lostReason', o.lostReason || '', { maxlength: 300 }),
-      { path: 'lostReason' },
-    ),
+    lossSlot,
     formBox(),
     h(
       'div',
@@ -1781,8 +1865,21 @@ function stageCard(o, s, render) {
       h('button', { class: 'btn small accent', type: 'submit' }, 'Mudar etapa'),
     ),
   );
+  const stageSelect = form.querySelector('select[name="stage"]');
+  const syncLoss = () => {
+    lossSlot.hidden = stageSelect.value !== 'lost';
+  };
+  syncLoss();
+  stageSelect.addEventListener('change', () => {
+    syncLoss();
+    if (!lossSlot.hidden) lossSlot.querySelector('select')?.focus();
+  });
   onSubmit(form, async (fd) => {
-    const text = await changeStage(o.id, fd.get('stage'), { lostReason: fd.get('lostReason') });
+    const lost = fd.get('stage') === 'lost';
+    const text = await changeStage(o.id, fd.get('stage'), {
+      lostReason: lost ? fd.get('lostReason') : '',
+      lossCode: lost ? fd.get('lossCode') || null : null,
+    });
     s.open = null;
     s.notice = h('div', { class: 'box ok', role: 'status' }, text);
     s.dirty = false;
@@ -2012,8 +2109,31 @@ function approachView(s, render) {
   const basisText = { sufficient: 'suficiente', limited: 'limitada', insufficient: 'insuficiente' }[
     opts.basis.basis
   ];
+  // Retenção de contato (a investigação achou pedido de não contato ou restrição): nada sai até
+  // você decidir no dossiê.
+  if (opts.hold)
+    return [
+      ...top,
+      h(
+        'div',
+        { class: 'box bad', role: 'alert' },
+        h('strong', {}, 'Contato retido. '),
+        holdText(opts.hold),
+        ' ',
+        h('a', { href: hrefFor('empresa', company.id) }, 'Decidir no dossiê da empresa'),
+      ),
+    ];
+  const blocked = opts.strategic && !opts.strategic.gate.allowed;
   return [
     ...top,
+    opts.priorRefusal
+      ? h(
+          'div',
+          { class: 'box warn', role: 'status' },
+          h('strong', {}, 'Esta empresa já disse não. '),
+          `A última oportunidade foi perdida por "${opts.priorRefusal.label.toLowerCase()}"${opts.priorRefusal.at ? ` em ${formatDay(opts.priorRefusal.at)}` : ''}. Aborde de novo só se algo mudou desde então e diga isso na mensagem.`,
+        )
+      : null,
     open
       ? h(
           'div',
@@ -2047,13 +2167,52 @@ function approachView(s, render) {
             opts.basis.gaps.map((g) => h('li', {}, g)),
           )
         : null,
+      strategicNote(opts.strategic),
     ),
-    approachForm(company, opts, s, render),
+    blocked
+      ? emptyState(
+          'Abordagem não liberada',
+          'O dossiê não deixa preparar a abordagem desta empresa. Se algo mudou, investigue de novo.',
+          h('a', { class: 'btn', href: hrefFor('empresa', company.id) }, 'Ir para a empresa'),
+        )
+      : approachForm(company, opts, s, render),
   ];
+}
+
+/** O que o dossiê estratégico decidiu para a abordagem (só investigações com analise/v2). */
+function strategicNote(strategic) {
+  if (!strategic) return null;
+  const { dossier, gate } = strategic;
+  const decision = PROSPECT_DECISION_LABELS[dossier.qualification.decision];
+  if (!gate.allowed)
+    return h(
+      'div',
+      { class: 'box warn', role: 'status' },
+      h('strong', {}, `${decision}. `),
+      gate.message,
+    );
+  return h(
+    'div',
+    { class: gate.exploratory ? 'box' : 'stack-tight' },
+    h(
+      'p',
+      {},
+      `Decisão do dossiê: ${decision} · Tipo de abordagem: ${APPROACH_DEPTH_LABELS[gate.depth].toLowerCase()} · Estilo: ${(APPROACH_STYLE_LABELS[gate.style] || '').toLowerCase()} · Com quem falar: ${INTERLOCUTOR_FUNCTION_LABELS[dossier.approach.interlocutor].toLowerCase()}`,
+    ),
+    h('p', { class: 'small muted' }, gate.message),
+    gate.exploratory
+      ? h(
+          'p',
+          { class: 'small' },
+          'Por isso o modo fica em "abrir uma conversa", sem oferta nem ângulo da tese.',
+        )
+      : null,
+  );
 }
 
 function approachForm(company, opts, s, render) {
   const profiles = opts.profiles;
+  const exploratory = Boolean(opts.strategic?.gate.exploratory && !opts.strategic.prior);
   const state = { profileId: profiles.find((p) => p.thesis)?.profile.id || profiles[0].profile.id };
   const activeOffers = store.strategy.offers.filter((o) => o.status === 'active' && !o.isDemo);
   const live = h('div', { 'aria-live': 'polite' });
@@ -2084,7 +2243,14 @@ function approachForm(company, opts, s, render) {
         h(
           'label',
           { class: 'check-item' },
-          h('input', { type: 'radio', name: 'mode', value, checked: i === 0 ? true : null }),
+          h('input', {
+            type: 'radio',
+            name: 'mode',
+            value,
+            // Exploratória: só a conversa, sem oferta nem proposta (o serviço também força).
+            checked: (exploratory ? value === 'conversation' : i === 0) ? true : null,
+            disabled: exploratory && value !== 'conversation' ? true : null,
+          }),
           h('span', {}, label),
         ),
       ),
@@ -2132,7 +2298,11 @@ function approachForm(company, opts, s, render) {
       { class: 'actions-row' },
       h(
         'button',
-        { class: 'btn accent', type: 'submit', disabled: canRun() ? null : true },
+        {
+          class: 'btn accent',
+          type: 'submit',
+          disabled: canRun() && opts.strategic?.gate.allowed !== false ? null : true,
+        },
         'Preparar com o Claude',
       ),
     ),

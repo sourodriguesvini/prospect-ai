@@ -5,6 +5,7 @@ import {
   FUNNEL_MIN_SAMPLE,
   FUNNEL_STAGE_HINTS,
   FUNNEL_STAGE_LABELS,
+  approachLearningOf,
   buildFunnel,
   tallyDistinct,
 } from '../vendor/dominio.js';
@@ -124,4 +125,33 @@ export function monthUsage(docs, now = new Date()) {
     // Leitura parou no teto e o mês inteiro pode não ter vindo.
     capped: docs.length >= 1000 && month.length === docs.length,
   };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Aprendizado das abordagens (doc 19, Partes 15 e 16)
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Por tipo de abordagem (a estratégia em vigor de cada oportunidade): contato feito, resposta e
+ * resposta positiva; as perdas pelo grupo do motivo, sem misturar silêncio com recusa; e a
+ * comparação entre os dois tipos com mais contatos, sem vencedor com pouca amostra. As contas são
+ * as do domínio (`approachLearningOf`); aqui só se escolhem os dados reais (sem DEMO). É leitura
+ * observacional: as abordagens não foram sorteadas.
+ */
+export function approachLearning() {
+  return approachLearningOf({
+    opportunities: store.rel.opportunities.filter((o) => !o.isDemo),
+    plans: store.rel.plans
+      .filter((p) => p.status !== 'discarded' && !p.isDemo)
+      .map((p) => ({
+        opportunityId: p.opportunityId,
+        createdAt: String(p.createdAt || ''),
+        strategic: p.content?.strategic || null,
+      })),
+    interactions: store.rel.interactions.map((i) => ({
+      opportunityId: i.opportunityId,
+      direction: i.direction,
+      classification: i.analysis?.classification || null,
+    })),
+  });
 }

@@ -14,6 +14,7 @@ import {
   watchList,
 } from '../services/monitoring.js';
 import { badge, card, emptyState, loading, pageHead } from '../ui/parts.js';
+import { PROSPECT_DECISION_LABELS } from '../vendor/dominio.js';
 
 const FEED_FILTERS = { all: 'Tudo', companies: 'Empresas', discovery: 'Descobrir' };
 const WATCH_FILTERS = { due: 'Vencidas', all: 'Todas' };
@@ -115,7 +116,7 @@ export function mount(root) {
         h(
           'span',
           { class: 'sub' },
-          `${VERDICTS[item.verdict]?.label || 'Sem veredito'} · a cada ${WATCH_CADENCE_DAYS[item.cadence]} dias · investigada em ${formatDay(item.lastInvestigatedAt)}`,
+          `${PROSPECT_DECISION_LABELS[item.decision] || VERDICTS[item.verdict]?.label || 'Sem veredito'} · a cada ${WATCH_CADENCE_DAYS[item.cadence]} dias${item.lossNote ? ` (pela última perda: ${item.lossNote.toLowerCase()})` : ''} · investigada em ${formatDay(item.lastInvestigatedAt)}`,
         ),
         h('span', { class: 'actions-row' }, stateBadge(item), demo(item.isDemo)),
       ),
@@ -149,7 +150,7 @@ export function mount(root) {
 
   const watchCard = () => {
     const desc =
-      'A frequência vem do último veredito: a cada 7 dias para "Vale abordar"; a cada 30 para "Falta informação" e "Não priorizar agora". Nada é investigado sozinho: você decide quando, e o Claude Code faz uma investigação por vez.';
+      'A frequência vem da decisão do último dossiê: a cada 7 dias para "Prospectar agora" e "Investigar mais"; a cada 30 para "Monitorar" e "Baixa prioridade"; "Não prospectar" sai da lista. Se a última oportunidade foi perdida por recusa, passa a no máximo a cada 30 dias; por restrição de contato, sai da lista. Investigação antiga, sem dossiê, segue o veredito: 7 dias para "Vale abordar", 30 para os outros. Nada é investigado sozinho: você decide quando, e o Claude Code faz uma investigação por vez.';
     if (store.state !== 'ready' || !store.rel.ready)
       return card('Para olhar de novo', { desc }, loading('Lendo as empresas…'));
     const { items, left, capped } = watchList();
@@ -161,7 +162,7 @@ export function mount(root) {
       parts.push(
         emptyState(
           'Nenhuma empresa acompanhada ainda.',
-          'Toda empresa investigada entra aqui sozinha, com o prazo pelo veredito.',
+          'Toda empresa investigada entra aqui sozinha, com o prazo pela decisão do dossiê.',
           h('a', { class: 'btn small', href: '#empresas' }, 'Ir para Empresas'),
         ),
       );
@@ -201,7 +202,7 @@ export function mount(root) {
         h(
           'p',
           { class: 'small muted' },
-          `${plural(left, 'empresa fica', 'empresas ficam')} fora da lista: oportunidade ganha ou "Não contatar".`,
+          `${plural(left, 'empresa fica', 'empresas ficam')} fora da lista: oportunidade ganha, "Não contatar", decisão de não prospectar ou perda por restrição de contato.`,
         ),
       );
     if (capped)

@@ -18,3 +18,4 @@ export * from './monitoring';
 export * from './intelligence';
 export * from './commercial';
 export * from './research';
+export * from './strategic';

@@ -19,21 +19,34 @@ import { runClaude } from '../lib/engine.js';
 import { FormError, brlToCents, parseWith } from '../lib/forms.js';
 import { bus, companyById, dbMessage, store, withRetry } from '../lib/store.js';
 import * as abordagem from '../prompts/abordagem-v1.js';
+import * as abordagemV2 from '../prompts/abordagem-v2.js';
 import * as mensagem from '../prompts/mensagem-v1.js';
 import * as resposta from '../prompts/resposta-v1.js';
 import {
+  APPROACH_DEPTH_LABELS,
+  APPROACH_STYLE_LABELS,
   APPROVAL_PROBLEM_LABELS,
   APPROVAL_VALIDITY_DAYS,
+  BASIS_LABELS,
   COMMERCIAL_PROFILES,
   DEFAULT_COMMERCIAL_PROFILE_ID,
+  DEMAND_CLASS_LABELS,
+  HYPOTHESIS_OUTCOME_LABELS,
+  INTERLOCUTOR_FUNCTION_LABELS,
+  LOSS_REASON_GROUP,
+  LOSS_REASON_LABELS,
+  LossReason,
   NO_BASIS_BLOCKER,
   OPPORTUNITY_STAGES,
   OPPORTUNITY_STAGE_LABELS,
+  OUTSIDE_CAPABILITY_LABELS,
+  PROSPECT_DECISION_LABELS,
   SUPPRESSION_REASON_LABELS,
   SenderIdentityContent,
   THESIS_RECOMMENDATION_LABELS,
   angleOf,
   angleScope,
+  approachGate,
   approvalProblems,
   assessApproachBasis,
   assessProposalCoherence,
@@ -46,13 +59,16 @@ import {
   detectStopRequest,
   emailIdentityFrom,
   isClosedStage,
+  lossReasonIssues,
   messageIssues,
   messagePayload,
+  persuasionIssues,
   profileFamilies,
   recommendProposal,
   renderEmail,
   replyOwnText,
   sameContent,
+  stageAdvanceIssues,
   stageTransition,
   suggestStage,
   withContactFooter,
@@ -284,7 +300,26 @@ export async function messageProblems(message, now = new Date()) {
     complianceReady: Boolean(opp && clearanceOf(opp)),
     used: usedApproval(approval?.id),
     now,
-  });
+  }).concat(opp && contactHoldOf(opp.companyId) ? [holdText(contactHoldOf(opp.companyId))] : []);
+}
+
+/**
+ * Persuasão antiética no texto (Parte 13): avisos para quem aprova, que não impedem a aprovação.
+ * "Como conversamos" só vale quando a empresa já respondeu (resposta registrada).
+ */
+export function persuasionOf(message) {
+  const replied =
+    Boolean(message.opportunityId) &&
+    interactionsOf(message.opportunityId).some(
+      (i) => i.direction === 'inbound' && i.analysis?.classification !== 'out_of_office',
+    );
+  return persuasionIssues(
+    `${message.subject || ''}
+${message.body || ''}`,
+    {
+      priorRelationship: replied,
+    },
+  );
 }
 
 export const problemTexts = (problems) => problems.map((p) => APPROVAL_PROBLEM_LABELS[p] || p);
@@ -335,10 +370,15 @@ export async function latestDossier(companyId) {
     .orderBy('createdAt', 'desc')
     .limit(30)
     .get();
-  const analysis =
-    snap.docs
-      .map((d) => ({ id: d.id, ...d.data() }))
-      .find((a) => a.status === 'done' && a.result) || null;
+  const done = snap.docs
+    .map((d) => ({ id: d.id, ...d.data() }))
+    .filter((a) => a.status === 'done' && a.result);
+  const analysis = done[0] || null;
+  // Investigação sem o dossiê estratégico não apaga um "não prospectar" anterior.
+  if (analysis && !analysis.result.strategic) {
+    const prior = done.find((a) => a.result.strategic);
+    if (prior) analysis.priorStrategic = { analysisId: prior.id, dossier: prior.result.strategic };
+  }
   // A auditoria visual da marca (A8) vai junto: os achados viram claims e o diagnóstico da base.
   if (analysis) analysis.brand = await latestBrand(companyId).catch(() => null);
   return analysis;
@@ -379,7 +419,10 @@ export function claimsOf(analysis) {
       statement: e.statement,
       source: e.sourceUrl ? hostOf(e.sourceUrl) : 'leitura do Prospector',
       sourceUrl: e.sourceUrl || '',
-      date: '',
+      // Data de publicação só de página que a investigação abriu.
+      date: e.check === 'opened' && e.published ? e.published : '',
+      // Id da evidência na investigação (analise/v2), que o dossiê estratégico cita.
+      ...(e.id ? { analysisRef: e.id } : {}),
     });
   }
   // Achados da auditoria visual (A8) no fim, com espaço próprio além do limite do dossiê: uma
@@ -519,6 +562,38 @@ function basisOf(analysis, company, claims = claimsOf(analysis)) {
 }
 
 /**
+ * O que o dossiê estratégico permite na abordagem: o da investigação mais recente ou, quando ela
+ * veio sem dossiê, o bloqueio de uma anterior (uma investigação incompleta não libera o contato).
+ */
+export function strategicRoute(analysis) {
+  const dossier = analysis?.result?.strategic || null;
+  if (dossier) return { dossier, gate: approachGate(dossier), prior: false };
+  const prior = analysis?.priorStrategic;
+  if (!prior) return null;
+  const gate = approachGate(prior.dossier);
+  if (gate.allowed) return null;
+  return {
+    dossier: prior.dossier,
+    gate: {
+      ...gate,
+      message: `A última investigação veio sem o dossiê estratégico; vale a anterior. ${gate.message}`,
+    },
+    prior: true,
+  };
+}
+
+/** Última oportunidade perdida por recusa ou restrição, para avisar antes de abordar de novo. */
+export function priorRefusalOf(companyId) {
+  const lost = opportunitiesOf(companyId)
+    .filter((o) => o.stage === 'lost' && o.lossCode)
+    .filter((o) => ['rejection', 'restriction'].includes(LOSS_REASON_GROUP[o.lossCode]))
+    .sort(byDesc('closedAt'))[0];
+  return lost
+    ? { code: lost.lossCode, label: LOSS_REASON_LABELS[lost.lossCode], at: lost.closedAt || '' }
+    : null;
+}
+
+/**
  * O que dá para propor a esta empresa, por perfil: ângulos da tese com a recomendação, as frentes
  * do catálogo e a barreira de coerência (o formato de `proposalBlockers`).
  */
@@ -535,6 +610,10 @@ export function approachOptions(analysis, company) {
     claims,
     basis,
     conversationAllowed,
+    // Investigação com dossiê estratégico (analise/v2): o que ele permite e com que profundidade.
+    strategic: strategicRoute(analysis),
+    hold: company ? contactHoldOf(company.id) : null,
+    priorRefusal: company ? priorRefusalOf(company.id) : null,
     profiles: profiles.map((profile) => {
       const thesis = thesisFor(analysis, profile.id, 'principal', basis.usableClaimIds);
       const angles = CHOICES.flatMap((choice) => {
@@ -692,6 +771,64 @@ function thesisForAi(thesis, choice) {
   };
 }
 
+/**
+ * Estratégia do dossiê (analise/v2) para o abordagem/v2, decidida pelas regras do domínio. As refs
+ * da hipótese principal passam das evidências da investigação (E1...) para as da abordagem.
+ */
+function strategicForAi(s, claims, gate) {
+  const q = s.qualification;
+  const a = s.approach;
+  // Ids da investigação (E1… do dossiê) para os desta abordagem (E1… de claimsOf).
+  const refOf = new Map(claims.filter((c) => c.analysisRef).map((c) => [c.analysisRef, c.id]));
+  const principal = gate.exploratory
+    ? null
+    : s.hypotheses.find((x) => x.id === s.principalId) || null;
+  // Texto escrito pelo modelo a partir da web vai numa linha só (sem blocos que imitem o pedido).
+  const line = (text) => (text ? String(text).replace(/\s+/g, ' ').trim() : null);
+  return {
+    // Valores decididos pelas regras do app (fixos, sem texto do modelo).
+    decidido_pelo_sistema: {
+      decisao: PROSPECT_DECISION_LABELS[q.decision],
+      exploratoria: gate.exploratory,
+      profundidade: `${gate.depth} — ${APPROACH_DEPTH_LABELS[gate.depth]}`,
+      objetivo: CONTACT_GOAL_FOR_AI[gate.objective] || CONTACT_GOAL_FOR_AI.conversation,
+      estilo: APPROACH_STYLE_LABELS[gate.style || 'exploratory'],
+      densidade: a.density === 'contextual' ? 'contextual' : 'curta',
+      interlocutor: INTERLOCUTOR_FUNCTION_LABELS[a.interlocutor],
+      demanda: DEMAND_CLASS_LABELS[q.demand],
+      hipotese_principal: principal
+        ? {
+            problema: line(principal.problem),
+            observacao: line(principal.observation),
+            base: BASIS_LABELS[principal.basis],
+            desfecho: HYPOTHESIS_OUTCOME_LABELS[principal.outcome],
+            refs: principal.evidence.map((id) => refOf.get(id)).filter(Boolean),
+          }
+        : null,
+      fora_da_capacidade: q.outsideCapability
+        ? OUTSIDE_CAPABILITY_LABELS[q.outsideCapability.route]
+        : null,
+    },
+    // Texto que a investigação escreveu a partir de páginas da web: dado, nunca evidência.
+    leitura_da_analise: {
+      motivo_da_decisao: line(q.reason),
+      motivo_da_profundidade: line(gate.exploratory ? gate.message : a.depthReason),
+      argumento: gate.exploratory ? null : line(a.argument),
+      dizer: gate.exploratory ? [] : a.share.map(line),
+      guardar: a.reserve.map(line),
+      motivo_da_demanda: line(q.demandReason),
+      fora_da_capacidade: q.outsideCapability ? line(q.outsideCapability.reason) : null,
+    },
+  };
+}
+
+/** Objetivo do primeiro contato no texto do prompt (o mesmo que o app grava no plano). */
+const CONTACT_GOAL_FOR_AI = {
+  introduction: 'Apresentar a agência, sem pedir conversa (objective: introduction)',
+  conversation: 'Abrir conversa com uma pergunta (objective: conversation)',
+  meeting: 'Propor uma conversa curta, sem dia nem horário (objective: meeting)',
+};
+
 // ---------------------------------------------------------------------------------------------
 // Execução com o Claude (uma por vez; o resultado é gravado só se vier válido)
 // ---------------------------------------------------------------------------------------------
@@ -839,6 +976,74 @@ function assertNotSuppressed(companyId) {
     throw new FormError({}, [
       `Esta empresa está em "Não contatar" (${SUPPRESSION_REASON_LABELS[s.reason] || s.reason}). Nada pode ser preparado nem aprovado para ela.`,
     ]);
+  const hold = contactHoldOf(companyId);
+  if (hold) throw new FormError({}, [holdText(hold)]);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Contato retido: a investigação achou pedido para não contatar ou restrição legal
+// ---------------------------------------------------------------------------------------------
+
+/**
+ * Restrição de contato que a última investigação achou (critério absoluto "opt-out" ou
+ * "restrição legal" lido no site ou em outra fonte). Segura tudo, como o "Não contatar", até você
+ * registrar o "Não contatar" ou liberar o contato por achar que a leitura está errada.
+ */
+export const contactHoldOf = (companyId) => {
+  const hold = companyById(companyId)?.contactHold;
+  return hold && !hold.dismissedAt ? hold : null;
+};
+
+export const holdText = (hold) =>
+  `A investigação achou ${hold.rule === 'opt_out' ? 'um pedido para não ser contatada' : 'uma restrição ao contato'}: ${hold.detail} Nada é preparado nem aprovado até você registrar "Não contatar" ou liberar o contato no dossiê.`;
+
+/** Chamado quando a investigação retém o contato: os follow-ups abertos são cancelados. */
+export async function holdContact(companyId) {
+  const company = companyById(companyId);
+  for (const o of opportunitiesOf(companyId).filter((x) => !x.closedAt))
+    await cancelOpenTasks(o.id, 'contact_hold');
+  record('contato.retido', {
+    actor: 'sistema',
+    target: company?.name || '',
+    targetId: companyId,
+    summary: company?.contactHold?.detail || '',
+  });
+}
+
+/** Você decide sobre o contato retido: registrar "Não contatar" ou liberar (leitura errada). */
+export async function resolveContactHold(companyId, { action, reason = '' }) {
+  const company = requireCompany(companyId);
+  const hold = contactHoldOf(companyId);
+  if (!hold) throw new FormError({}, ['Não há contato retido para esta empresa.']);
+  if (action === 'suppress') {
+    if (!activeSuppression(companyId))
+      await suppressCompany(companyId, {
+        reason: hold.rule === 'opt_out' ? 'opt_out' : 'legal_request',
+        note: `Achado pela investigação: ${hold.detail}`,
+      });
+  } else if (action === 'release') {
+    if (str(reason, 300).length < 5)
+      throw new FormError({ reason: 'Diga por que a leitura da investigação está errada.' });
+  } else throw new FormError({}, ['Escolha registrar "Não contatar" ou liberar o contato.']);
+  await withRetry(() =>
+    db()
+      .doc(`empresas/${companyId}`)
+      .update({
+        contactHold: {
+          ...hold,
+          dismissedAt: nowIso(),
+          resolution: action,
+          dismissReason: str(reason, 300),
+        },
+      }),
+  );
+  if (action === 'release')
+    record('contato.liberado', {
+      target: company.name,
+      targetId: companyId,
+      summary: str(reason, 300),
+    });
+  return action === 'suppress' ? 'Empresa em "Não contatar".' : 'Contato liberado.';
 }
 
 /** Abre uma oportunidade sem preparar a abordagem (etapa "Identificada"). */
@@ -878,25 +1083,81 @@ export async function updateOpportunity(oppId, raw) {
   return 'Detalhes salvos.';
 }
 
-/** Muda a etapa: encerrar exige motivo da perda; encerrar cancela os follow-ups abertos. */
-export async function changeStage(oppId, to, { lostReason = '' } = {}) {
+/** O que foi registrado na oportunidade, para as regras de avanço e de perda (Parte 15). */
+export function pipelineFactsOf(oppId) {
+  const items = interactionsOf(oppId);
+  const at = (direction) =>
+    items.filter((i) => i.direction === direction && i.occurredAt).map((i) => i.occurredAt);
+  const inboundAs = (...classes) =>
+    items
+      .filter(
+        (i) =>
+          i.direction === 'inbound' && i.occurredAt && classes.includes(i.analysis?.classification),
+      )
+      .map((i) => i.occurredAt);
+  return {
+    hasPlan: Boolean(planFor(oppId)),
+    outboundAt: at('outbound'),
+    inboundAt: at('inbound'),
+    refusalAt: inboundAs('refusal', 'stop_request'),
+    automaticAt: inboundAs('out_of_office'),
+  };
+}
+
+/** Nome curto do motivo da perda (o detalhe fica só em `lossDetail`, uma vez). */
+export const lossLabel = (code) =>
+  code === 'other' ? 'Outro motivo' : LOSS_REASON_LABELS[code] || '';
+
+/**
+ * Muda a etapa. Avançar pede o fato registrado que a etapa supõe (contato feito, resposta da
+ * empresa, estratégia gravada); encerrar como perdida pede um motivo da taxonomia, conferido contra
+ * o registrado. Motivo só em texto (Copiloto, versões antigas) vira "outro motivo" com a descrição.
+ * Encerrar cancela os follow-ups abertos.
+ */
+export async function changeStage(oppId, to, { lostReason = '', lossCode = null } = {}) {
   const opp = opportunityById(oppId);
   if (!opp) throw new FormError({}, ['Oportunidade não encontrada.']);
   if (!OPPORTUNITY_STAGES.includes(to)) throw new FormError({ stage: 'Etapa inválida.' });
   const { kind } = stageTransition(opp.stage, to);
   if (kind === 'none') throw new FormError({ stage: 'A oportunidade já está nesta etapa.' });
-  const reason = str(lostReason, 300);
-  if (to === 'lost' && reason.length < 3)
-    throw new FormError({ lostReason: 'Diga por que a oportunidade foi perdida.' });
+  const detail = str(lostReason, 300);
+  const facts = pipelineFactsOf(opp.id);
+  const advance = stageAdvanceIssues(opp.stage, to, facts);
+  if (advance.length) throw new FormError({}, advance);
+  const code =
+    to !== 'lost'
+      ? null
+      : LossReason.options.includes(lossCode)
+        ? lossCode
+        : detail
+          ? 'other'
+          : null;
+  if (to === 'lost') {
+    const issues = lossReasonIssues(code, detail, facts, new Date());
+    if (issues.length) throw new FormError({ lossCode: issues[0] }, issues.slice(1));
+  }
   if (kind === 'reopen') assertNotSuppressed(opp.companyId);
   const from = opp.stage;
-  const patch = { stage: to };
+  const reason = to === 'lost' ? lossLabel(code) : '';
+  const patch = {
+    stage: to,
+    lostReason: reason,
+    lossCode: code,
+    lossDetail: to === 'lost' ? detail : '',
+  };
   if (kind === 'close') patch.closedAt = nowIso();
   if (kind === 'reopen') patch.closedAt = null;
-  patch.lostReason = to === 'lost' ? reason : '';
   await patchOpportunity(opp, patch);
-  await writeStage(opp, from, to, to === 'lost' ? reason : '');
+  await writeStage(opp, from, to, reason);
   if (kind === 'close') await cancelOpenTasks(opp.id, 'opportunity_closed');
+  // Restrição de comunicação é pedido para não contatar: vira "Não contatar" no mesmo passo.
+  if (code === 'communication_restriction' && !activeSuppression(opp.companyId))
+    await stopContact(
+      opp,
+      'refused',
+      'user',
+      `Perdida por restrição de comunicação${detail ? `: ${detail}` : '.'}`,
+    );
   record(
     kind === 'close'
       ? 'oportunidade.encerrada'
@@ -936,11 +1197,11 @@ export function stageSuggestion(oppId) {
 export async function prepareApproach(companyId, raw) {
   const company = requireCompany(companyId);
   assertNotSuppressed(companyId);
-  const mode = ['recommended', 'custom', 'conversation'].includes(raw.mode) ? raw.mode : null;
+  let mode = ['recommended', 'custom', 'conversation'].includes(raw.mode) ? raw.mode : null;
   if (!mode) throw new FormError({ mode: 'Escolha o que propor.' });
-  const conversation = mode === 'conversation';
-  const offerId = !conversation && raw.offerId ? raw.offerId : null;
-  const offer = offerId ? offerById(offerId) : null;
+  let conversation = mode === 'conversation';
+  let offerId = !conversation && raw.offerId ? raw.offerId : null;
+  let offer = offerId ? offerById(offerId) : null;
   if (offerId && !offer) throw new FormError({ offerId: 'Oferta não encontrada.' });
   if (offer && offer.status !== 'active')
     throw new FormError({ offerId: 'Esta oferta não está ativa. Ative-a em Estratégia.' });
@@ -966,6 +1227,20 @@ export async function prepareApproach(companyId, raw) {
   const claims = claimsOf(analysis);
   const basis = basisOf(analysis, company, claims);
   if (basis.basis === 'insufficient') throw new FormError({}, [NO_BASIS_BLOCKER]);
+  // Dossiê estratégico (analise/v2): "não prospectar" bloqueia; as outras decisões sem "prospectar
+  // agora" deixam só a abordagem exploratória. Investigações antigas seguem com o abordagem/v1.
+  const strategic = strategicRoute(analysis);
+  if (strategic && !strategic.gate.allowed) throw new FormError({}, [strategic.gate.message]);
+  const dossier = strategic && !strategic.prior ? strategic.dossier : null;
+  const route = dossier ? strategic.gate : null;
+  // Exploratória: uma observação e uma pergunta, sem oferta nem proposta (modo conversa).
+  if (route?.exploratory) {
+    mode = 'conversation';
+    conversation = true;
+    offerId = null;
+    offer = null;
+  }
+  const prompt = dossier ? abordagemV2 : abordagem;
   const profileId = raw.profileId || DEFAULT_COMMERCIAL_PROFILE_ID;
   const profile = commercialProfileById(profileId);
   const allowed = approachOptions(analysis, company).profiles.some(
@@ -992,9 +1267,11 @@ export async function prepareApproach(companyId, raw) {
     ? contactStateOf(existing.id)
     : { firstContact: true, awaitingFirstReply: true, whatsappOptIn: false };
   const cases = citableCases(offerId, Boolean(company.isDemo));
-  // Na conversa sem oferta, o ângulo só entra quando a tese recomenda abordar (ADR-0021).
+  // Na conversa sem oferta, o ângulo só entra quando a tese recomenda abordar (ADR-0021). Na
+  // exploratória não entra tese: o dossiê ainda não sustenta um argumento.
   const thesisUsable =
-    choice || (conversation && thesis?.recommendation === 'approach' && thesis.principal);
+    !route?.exploratory &&
+    (choice || (conversation && thesis?.recommendation === 'approach' && thesis.principal));
   const data = {
     hoje: todayLocal(),
     agencia: agencyName(),
@@ -1009,6 +1286,7 @@ export async function prepareApproach(companyId, raw) {
     cases: casesForAi(cases),
     voz: voiceGuide()?.content || null,
     mensagem: { tipo: kind, tom: tone, primeiro_contato: state.firstContact },
+    ...(dossier ? { estrategia: strategicForAi(dossier, claims, route) } : {}),
   };
   const ctx = { companyId, opportunityId: existing?.id || null };
   startRun(
@@ -1017,10 +1295,10 @@ export async function prepareApproach(companyId, raw) {
     {
       task: 'abordagem',
       label: `preparando a abordagem de ${company.name}`,
-      promptFile: abordagem.PROMPT_FILE,
-      systemPrompt: abordagem.SYSTEM_PROMPT,
-      userPrompt: abordagem.buildUserPrompt(data, instruction),
-      schema: abordagem.SCHEMA,
+      promptFile: prompt.PROMPT_FILE,
+      systemPrompt: prompt.SYSTEM_PROMPT,
+      userPrompt: prompt.buildUserPrompt(data, instruction),
+      schema: prompt.SCHEMA,
     },
     (outcome) =>
       finishApproach(outcome, {
@@ -1034,6 +1312,19 @@ export async function prepareApproach(companyId, raw) {
         offer,
         kind,
         tone,
+        promptVersion: prompt.PROMPT_VERSION,
+        strategic: route
+          ? {
+              investigationId: analysis.id,
+              decision: dossier.qualification.decision,
+              exploratory: route.exploratory,
+              depth: route.depth,
+              objective: route.objective,
+              style: route.style,
+              interlocutor: dossier.approach.interlocutor,
+              reason: route.message,
+            }
+          : null,
         thesisBasis: thesisUsable
           ? {
               investigationId: analysis.id,
@@ -1117,7 +1408,7 @@ async function finishApproach(outcome, c) {
   await patchOpportunity(opp, { proposalTitle: c.proposal.title });
   const state = contactStateOf(opp.id);
   const channel = channelFor(c.kind, grounded.content.channel, state);
-  const meta = aiMeta(outcome, abordagem.PROMPT_VERSION);
+  const meta = aiMeta(outcome, c.promptVersion);
   const planId = newId();
   const evidenceUsed = c.claims.filter((k) => grounded.claimRefs.includes(k.id));
   await withRetry(() =>
@@ -1131,10 +1422,16 @@ async function finishApproach(outcome, c) {
         basis: c.basis.basis,
         content: {
           ...grounded.content,
-          // O objetivo da conversa sem oferta é do modo, não do modelo (ADR-0021).
-          ...(c.proposal.mode === 'conversation' ? { objective: 'conversation' } : {}),
+          // O objetivo não é do modelo: com dossiê estratégico, é da conferência (approachGate);
+          // sem ele, a conversa sem oferta tem o objetivo do modo (ADR-0021).
+          ...(c.strategic
+            ? { objective: c.strategic.objective }
+            : c.proposal.mode === 'conversation'
+              ? { objective: 'conversation' }
+              : {}),
           channel,
           proposal: c.proposal,
+          strategic: c.strategic,
           thesisBasis: c.thesisBasis ? { ...c.thesisBasis, approvedAt: nowIso() } : null,
         },
         claimRefs: grounded.claimRefs,

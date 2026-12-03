@@ -979,6 +979,9 @@ button.row-item {
 .verdict.warning {
   background: var(--warning-soft);
 }
+.verdict.danger {
+  background: var(--danger-soft);
+}
 .pill {
   display: inline-flex;
   align-items: center;
@@ -996,6 +999,9 @@ button.row-item {
 }
 .pill.warning {
   color: var(--warning);
+}
+.pill.danger {
+  color: var(--danger);
 }
 .verdict .headline {
   font-size: 1.2rem;
@@ -1177,6 +1183,23 @@ details > summary {
 }
 details[open] > summary {
   margin-bottom: 10px;
+}
+/* Dossiê estratégico: partes em profundidade progressiva (fechadas por padrão) */
+details.strategic {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+details.strategic > summary {
+  font-weight: 600;
+  font-size: 1.05rem;
+}
+.strategic-body {
+  display: grid;
+  gap: 12px;
+}
+.stack-tight {
+  display: grid;
+  gap: 4px;
 }
 .history {
   display: grid;
@@ -2229,6 +2252,18 @@ input[type='email'] {
 .table-wrap {
   overflow-x: auto;
   margin-top: 16px;
+}
+/* Aprendizado das abordagens: o nome do tipo quebra linha para a tabela caber no celular. */
+table.learning th[scope='row'] {
+  white-space: normal;
+  min-width: 11rem;
+}
+@media (max-width: 640px) {
+  table.learning th,
+  table.learning td {
+    padding: 8px 6px;
+    font-size: 0.85rem;
+  }
 }
 table.usage {
   width: 100%;

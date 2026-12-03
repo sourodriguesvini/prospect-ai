@@ -29,13 +29,14 @@ import {
   signalRecency,
   signalVerification,
   siteKey,
-  stripAccents,
   supportedEventDate,
 } from '../vendor/dominio.js';
 import { record } from '../lib/audit.js';
 import { hostOf, newId, nowIso, str, urlKey } from '../lib/dom.js';
 import { canRun, engine, runClaude } from '../lib/engine.js';
-import { sourceCheck } from '../lib/evidence.js';
+import { quoteFound, sourceCheck } from '../lib/evidence.js';
+
+export { quoteFound };
 import { bus, dbMessage, store, withRetry } from '../lib/store.js';
 import {
   PROMPT_FILE,
@@ -85,17 +86,6 @@ export const activeDiscovery = { runId: null, handle: null };
 // -----------------------------------------------------------------------------
 
 const unique = (items) => [...new Set(items.filter(Boolean))];
-const comparable = (text) =>
-  ` ${stripAccents(String(text || ''))
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()} `;
-
-/** O trecho aparece, letra por letra (sem acento, caixa e pontuação), no texto recebido? */
-export function quoteFound(quote, text) {
-  const q = comparable(quote).trim();
-  return q.length >= 12 && comparable(text).includes(` ${q} `);
-}
 
 async function sha256(text) {
   const bytes = new TextEncoder().encode(text);

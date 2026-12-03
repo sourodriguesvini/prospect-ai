@@ -2,12 +2,14 @@
 // o feed de novidades. As regras de prazo, ordem e feed são as do domínio do Prospector
 // (js/vendor/dominio.js); aqui só se lê o banco do artefato.
 import {
+  LOSS_REASON_LABELS,
   WATCH_CADENCE_DAYS,
   WATCH_CADENCE_LABELS,
   WATCH_STATE_LABELS,
   buildMonitoringFeed,
   compareWatchItems,
   filterMonitoringFeed,
+  watchCadenceForDecision,
   watchStatus,
 } from '../vendor/dominio.js';
 import { store, watch } from '../lib/store.js';
@@ -19,16 +21,35 @@ export { WATCH_CADENCE_DAYS, WATCH_CADENCE_LABELS, WATCH_STATE_LABELS, filterMon
 export const MONITORING_FEED_LIMIT = 60;
 
 /**
- * Frequência pelo último veredito (decisão da A6, doc 18): "Vale abordar" pede olhar semanal, como
- * "Abordar agora" no Prospector; "Falta informação" e "Não priorizar agora", mensal ("agora" diz
- * que o momento pode mudar, e é a olhada mensal que percebe isso). Empresa com oportunidade ganha
- * ou em "Não contatar" sai da lista.
+ * Frequência de acompanhamento (Parte 17): com dossiê estratégico (analise/v2), pela decisão de
+ * continuidade; nas investigações antigas, pelo veredito, lido como a decisão de mesma frequência
+ * ("Vale abordar" como prospectar agora; "Falta informação" e "Não priorizar agora", mensais). A
+ * regra é a do domínio (`watchCadenceForDecision`), e a última perda pesa: restrição de
+ * comunicação tira da lista, recusa informada deixa no máximo mensal. Empresa com oportunidade
+ * ganha ou em "Não contatar" sai da lista; "não prospectar" só volta se for investigada de novo.
  */
-export const CADENCE_BY_VERDICT = {
-  vale_abordar: 'weekly',
-  falta_informacao: 'monthly',
-  nao_priorizar: 'monthly',
+const DECISION_BY_VERDICT = {
+  vale_abordar: 'prospect_now',
+  falta_informacao: 'monitor',
+  nao_priorizar: 'low_priority',
 };
+
+/** Motivo da perda quando a oportunidade mais recente da empresa terminou perdida. */
+function lastLossOf(companyId) {
+  const latest = store.rel.opportunities
+    .filter((o) => o.companyId === companyId)
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')))[0];
+  return latest?.stage === 'lost' && latest.lossCode ? latest.lossCode : null;
+}
+
+function cadenceOf(c) {
+  const decision = c.lastDecision || DECISION_BY_VERDICT[c.lastVerdict];
+  if (!decision) return { cadence: null, loss: null };
+  const loss = lastLossOf(c.id);
+  const cadence = watchCadenceForDecision(decision, loss);
+  const plain = watchCadenceForDecision(decision);
+  return { cadence, loss: loss && cadence !== plain ? loss : null };
+}
 
 /** Lista de acompanhamento, já na ordem do domínio (vencidas, em andamento, em dia). */
 export function watchList(now = new Date()) {
@@ -38,9 +59,9 @@ export function watchList(now = new Date()) {
   const items = [];
   let left = 0;
   for (const c of store.companies) {
-    const cadence = CADENCE_BY_VERDICT[c.lastVerdict];
-    if (!c.lastAnalysisAt || !cadence) continue;
-    if (won.has(c.id) || activeSuppression(c.id)) {
+    if (!c.lastAnalysisAt) continue;
+    const { cadence, loss } = cadenceOf(c);
+    if (!cadence || won.has(c.id) || activeSuppression(c.id)) {
       left += 1;
       continue;
     }
@@ -55,8 +76,11 @@ export function watchList(now = new Date()) {
       companyName: c.name || 'Empresa sem nome',
       isDemo: Boolean(c.isDemo),
       verdict: c.lastVerdict,
+      decision: c.lastDecision || '',
       headline: c.lastHeadline || '',
       cadence,
+      // A última perda mudou a frequência: a tela diz por quê.
+      lossNote: loss ? LOSS_REASON_LABELS[loss] || '' : '',
       lastInvestigatedAt: c.lastAnalysisAt,
       priority: null,
       ...status,

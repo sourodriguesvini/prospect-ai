@@ -175,3 +175,23 @@ auditoria. **Ainda não aplicada ao `prospector-dev`**: precisa da confirmação
   KI-084). Ver o KI do Relacionamento.
 - Rotas novas e o painel no dossiê precisam ser mesclados com a moldura nova do menu lateral
   (branch `claude/ui-menu-lateral-52d404`), onde `modules.ts` usa `group` no lugar de `placement`.
+
+## Emenda de 2026-12-03 — regras de pipeline da evolução estratégica (doc 19)
+
+O domínio ganhou regras de pipeline novas, em `packages/domain/src/strategic/pipeline.ts`, com a
+taxonomia de perda `LossReason` em `packages/contracts/src/strategic.ts`:
+
+- `stageAdvanceIssues`: avançar de etapa pede o fato registrado (contato feito para "Contatada";
+  resposta da empresa para conversa, reunião, proposta, negociação e venda ganha; estratégia
+  gravada para "Abordagem preparada"). Voltar uma etapa aberta não pede nada.
+- `lossReasonIssues`: a perda tem motivo da taxonomia, com grupo de aprendizado (rejeição, sem
+  resposta, filtro nosso, restrição, outro). Recusa, orçamento e concorrente pedem resposta
+  registrada; "sem resposta após a cadência" pede dois contatos e cinco dias sem resposta.
+- `watchCadenceForDecision` e `compareRates`: frequência de acompanhamento pela decisão do dossiê
+  e pela última perda; comparação de taxas que não declara vencedor com amostra pequena.
+
+Hoje só o app novo (`apps/prospector-claude`, ADR-0022) usa essas regras. O app antigo
+(`apps/web`) continua com `stageTransition` e o motivo de perda em texto livre, porque a decisão do
+usuário foi levar a evolução estratégica ao app novo. Levar a taxonomia ao app antigo pediria uma
+coluna nova em `opportunities` (migração com confirmação, skill `migracao-supabase`) e a mudança do
+RPC `change_opportunity_stage`.

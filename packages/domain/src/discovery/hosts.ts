@@ -53,6 +53,7 @@ const CATEGORY_HOSTS: Record<HostCategory, readonly string[]> = {
     'consultasocio.com',
     'informecadastral.com.br',
     'listamais.com.br',
+    'tiendeo.com.br',
     'guiafacil.com',
     'yelp.com',
     'tripadvisor.com',

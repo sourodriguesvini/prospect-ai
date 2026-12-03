@@ -1,5 +1,6 @@
 // O dossiê de uma empresa: veredito, tese, avaliação, acontecimentos, pessoas, evidências e o
-// rastro da pesquisa. Só desenha; o estado (aba de evidências) vem de quem chama.
+// rastro da pesquisa. Análises analise/v2 trazem também o dossiê estratégico (resumo executivo e
+// partes em profundidade progressiva). Só desenha; o estado (aba de evidências) vem de quem chama.
 import {
   CHECK_LABELS,
   DIM_LABELS,
@@ -12,7 +13,16 @@ import {
   VERDICTS,
 } from '../lib/catalog.js';
 import { formatDate, formatDuration, formatWhen, h, hostOf, link } from '../lib/dom.js';
-import { PROMPT_VERSION } from '../prompts/analise-v1.js';
+import { decisionLabel, executiveSummary, strategicParts } from './strategic.js';
+
+/** Cor do selo pela decisão do dossiê (v2): "Não prospectar" não fica igual a "Monitorar". */
+const DECISION_TONE = {
+  prospect_now: 'success',
+  investigate_more: 'warning',
+  monitor: 'neutral',
+  low_priority: 'neutral',
+  do_not_prospect: 'danger',
+};
 
 export function block(title, aside, ...kids) {
   return h(
@@ -59,29 +69,41 @@ export function statusBox(a, live = false) {
   );
 }
 
-/** @param {{ evidenceTab: string, onTab: (key: string) => void }} ui */
+/**
+ * @param {{ evidenceTab: string, onTab: (key: string) => void,
+ *   review?: { onStart?: () => void, running?: boolean, disabled?: boolean } }} ui
+ */
 export function analysisView(a, ui) {
   if (a.status !== 'done' || !a.result) return [statusBox(a)];
   const r = a.result;
   const t = r.thesis;
   const verdict = VERDICTS[t.verdict] || VERDICTS.falta_informacao;
   const solution = SOLUTIONS[t.solutionId];
+  const s = r.strategic || null;
+  const tone = s ? DECISION_TONE[s.qualification.decision] || 'neutral' : verdict.tone;
   const out = [];
 
   out.push(
     h(
       'section',
-      { class: `verdict ${verdict.tone}` },
-      h('span', { class: `pill ${verdict.tone}` }, verdict.label),
+      { class: `verdict ${tone}` },
+      h('span', { class: `pill ${tone}` }, s ? decisionLabel(s) : verdict.label),
       h('p', { class: 'headline' }, t.headline || 'Sem resumo.'),
       h(
         'p',
         { class: 'meta' },
         [
           `Em nome de ${PROFILES[t.profileId] || t.profileId}`,
-          solution ? `Solução: ${solution.name}` : 'Sem solução do catálogo',
+          // Na v2, sem solução no resumo (as regras tiraram), a linha não repete a da tese.
+          s && !s.summary.solution
+            ? null
+            : solution
+              ? `Solução: ${solution.name}`
+              : 'Sem solução do catálogo',
           `análise de ${formatWhen(a.createdAt)}`,
-        ].join(' · '),
+        ]
+          .filter(Boolean)
+          .join(' · '),
       ),
       r.changes ? h('p', { class: 'small' }, h('strong', {}, 'O que mudou: '), r.changes) : null,
     ),
@@ -102,75 +124,97 @@ export function analysisView(a, ui) {
     );
   }
 
-  out.push(
-    block(
-      'Tese',
-      null,
-      h(
-        'div',
-        { class: 'pairs' },
-        pair('Ângulo principal', t.mainAngle.title),
-        pair('Por que agora', t.whyNow),
-        pair('Contexto', t.mainAngle.context),
-        pair('Problema provável (hipótese)', t.mainAngle.problem),
-        pair('Com quem falar', t.whoToTalk),
-        pair('Assunto para abrir a conversa', t.openingTopic),
-      ),
-      t.alternatives.length
-        ? h(
-            'div',
-            { class: 'pair' },
-            h('span', { class: 'k' }, 'Alternativas'),
-            h(
-              'ul',
-              { class: 'bullets' },
-              t.alternatives.map((alt) =>
-                h(
-                  'li',
-                  {},
-                  h('strong', {}, alt.title),
-                  SOLUTIONS[alt.solutionId] ? ` (${SOLUTIONS[alt.solutionId].name})` : '',
-                  alt.why ? `: ${alt.why}` : '',
-                ),
+  if (s) out.push(executiveSummary(s));
+
+  // A tese da investigação. Na v2 ela fica numa parte fechada no fim: para decidir, valem o resumo e
+  // as partes do dossiê; a tese é o que as Conversas usam como base de texto.
+  const thesisKids = [
+    h(
+      'div',
+      { class: 'pairs' },
+      pair('Ângulo principal', t.mainAngle.title),
+      pair('Por que agora', t.whyNow),
+      pair('Contexto', t.mainAngle.context),
+      pair('Problema provável (hipótese)', t.mainAngle.problem),
+      pair('Com quem falar', t.whoToTalk),
+      pair('Assunto para abrir a conversa', t.openingTopic),
+    ),
+    t.alternatives.length
+      ? h(
+          'div',
+          { class: 'pair' },
+          h('span', { class: 'k' }, 'Alternativas'),
+          h(
+            'ul',
+            { class: 'bullets' },
+            t.alternatives.map((alt) =>
+              h(
+                'li',
+                {},
+                h('strong', {}, alt.title),
+                SOLUTIONS[alt.solutionId] ? ` (${SOLUTIONS[alt.solutionId].name})` : '',
+                alt.why ? `: ${alt.why}` : '',
               ),
             ),
-          )
-        : null,
-      h(
-        'div',
-        { class: 'pairs' },
-        bulletPair('Não oferecer', t.doNotOffer),
-        bulletPair('Confirmar antes de abordar', t.toConfirm),
-      ),
+          ),
+        )
+      : null,
+    h(
+      'div',
+      { class: 'pairs' },
+      bulletPair('Não oferecer', t.doNotOffer),
+      bulletPair('Confirmar antes de abordar', t.toConfirm),
     ),
-  );
+  ];
+  if (!s) out.push(block('Tese', null, ...thesisKids));
 
-  out.push(
-    block(
-      'Avaliação',
-      'níveis qualitativos, sem nota de falsa precisão',
+  // Na v2 a avaliação (oito dimensões) fica na parte "Qualificação e decisão".
+  if (s) {
+    out.push(...strategicParts(s, a.review || null, ui.review || {}));
+    out.push(
       h(
-        'div',
-        { class: 'dims' },
-        Object.entries(DIM_LABELS).map(([key, label]) => {
-          const d = t.dimensions[key] || { level: 'unknown', reason: '' };
-          const bars = LEVEL_BARS[d.level] || 0;
-          return h(
-            'div',
-            { class: 'dim' },
-            h('span', { class: 'k muted small' }, label),
-            h(
-              'span',
-              { class: 'meter', 'aria-hidden': 'true' },
-              [1, 2, 3].map((n) => h('i', { class: n <= bars ? 'on' : '' })),
-            ),
-            h('span', { class: 'lvl' }, LEVELS[d.level]),
-            d.reason ? h('span', { class: 'small' }, d.reason) : null,
-          );
-        }),
+        'details',
+        { class: 'strategic' },
+        h('summary', {}, 'Tese usada nas Conversas'),
+        h(
+          'div',
+          { class: 'strategic-body' },
+          h(
+            'p',
+            { class: 'small muted' },
+            'Escrita na investigação; para decidir, vale o que está nas partes acima.',
+          ),
+          ...thesisKids,
+        ),
       ),
-    ),
-  );
+    );
+  } else
+    out.push(
+      block(
+        'Avaliação',
+        'níveis qualitativos, sem nota de falsa precisão',
+        h(
+          'div',
+          { class: 'dims' },
+          Object.entries(DIM_LABELS).map(([key, label]) => {
+            const d = t.dimensions[key] || { level: 'unknown', reason: '' };
+            const bars = LEVEL_BARS[d.level] || 0;
+            return h(
+              'div',
+              { class: 'dim' },
+              h('span', { class: 'k muted small' }, label),
+              h(
+                'span',
+                { class: 'meter', 'aria-hidden': 'true' },
+                [1, 2, 3].map((n) => h('i', { class: n <= bars ? 'on' : '' })),
+              ),
+              h('span', { class: 'lvl' }, LEVELS[d.level]),
+              d.reason ? h('span', { class: 'small' }, d.reason) : null,
+            );
+          }),
+        ),
+      ),
+    );
 
   const events = [...r.events].sort((x, y) => (y.date || '').localeCompare(x.date || ''));
   out.push(
@@ -334,13 +378,22 @@ function evidenceBlock(r, ui) {
           items.map((e) =>
             h(
               'li',
-              { class: 'claim' },
+              { class: 'claim', id: e.id ? `ev-${e.id}` : null, tabindex: e.id ? '-1' : null },
               h(
                 'div',
                 { class: 'top-line' },
+                e.id ? h('span', { class: 'kind' }, e.id) : null,
                 h('span', { class: 'kind' }, KIND_LABELS[e.shownKind]),
                 h('span', {}, `confiança ${confidenceLevel(e.confidence)}`),
                 h('span', {}, e.topic),
+                // Data de publicação só com a página aberta: sem ela, a data é do modelo.
+                e.published && e.check === 'opened'
+                  ? h(
+                      'span',
+                      {},
+                      `publicado em ${e.published.length === 4 ? e.published : formatDate(e.published)}`,
+                    )
+                  : null,
                 e.unconfirmedFact ? h('span', {}, 'citada como fato, sem a página aberta') : null,
               ),
               h('p', {}, e.statement),
@@ -411,7 +464,7 @@ function trailBlock(a) {
       h(
         'p',
         { class: 'small muted' },
-        `Prompt ${a.promptVersion || PROMPT_VERSION}. O Claude Code só tinha pesquisa e leitura de páginas; nada foi enviado a ninguém.`,
+        `Prompt ${a.promptVersion || 'analise/v1'}. O Claude Code só tinha pesquisa e leitura de páginas; nada foi enviado a ninguém.`,
       ),
     ),
   );

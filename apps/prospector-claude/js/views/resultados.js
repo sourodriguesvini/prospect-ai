@@ -14,6 +14,7 @@ import {
   FUNNEL_MIN_SAMPLE,
   FUNNEL_STAGE_LABELS,
   PERIOD_LABELS,
+  approachLearning,
   funnel,
   monthStart,
   monthUsage,
@@ -95,6 +96,55 @@ function funnelList(stages) {
         ),
       );
     }),
+  );
+}
+
+function learningTable(rows) {
+  return h(
+    'div',
+    {
+      class: 'table-wrap',
+      tabindex: '0',
+      role: 'region',
+      'aria-label': 'Resultado por tipo de abordagem',
+    },
+    h(
+      'table',
+      { class: 'usage learning' },
+      h(
+        'caption',
+        { class: 'sr-only' },
+        'Oportunidades por tipo de abordagem: preparadas, com contato feito, com resposta e com resposta positiva.',
+      ),
+      h(
+        'thead',
+        {},
+        h(
+          'tr',
+          {},
+          h('th', { scope: 'col' }, 'Abordagem'),
+          h('th', { scope: 'col', class: 'num' }, 'Preparadas'),
+          h('th', { scope: 'col', class: 'num' }, 'Com contato feito'),
+          h('th', { scope: 'col', class: 'num' }, 'Com resposta'),
+          h('th', { scope: 'col', class: 'num' }, 'Resposta positiva'),
+        ),
+      ),
+      h(
+        'tbody',
+        {},
+        rows.map((r) =>
+          h(
+            'tr',
+            {},
+            h('th', { scope: 'row' }, r.label),
+            h('td', { class: 'num' }, count(r.prepared)),
+            h('td', { class: 'num' }, count(r.contacted)),
+            h('td', { class: 'num' }, count(r.replied)),
+            h('td', { class: 'num' }, count(r.positive)),
+          ),
+        ),
+      ),
+    ),
   );
 }
 
@@ -248,6 +298,58 @@ export function mount(root) {
     );
   };
 
+  const learningCard = () => {
+    const desc =
+      'Oportunidades reais (sem DEMO) pelo tipo de abordagem da estratégia em vigor. Resposta positiva: interesse, pedido de informação, pergunta, pedido de proposta ou de reunião, pela leitura da resposta.';
+    if (store.state !== 'ready' || !store.rel.ready)
+      return card('Aprendizado das abordagens', { desc }, loading('Lendo as conversas…'));
+    const { rows, losses, comparison } = approachLearning();
+    if (!rows.length && !losses.length)
+      return card(
+        'Aprendizado das abordagens',
+        { desc },
+        emptyState(
+          'Nenhuma abordagem preparada ainda.',
+          'Quando houver contatos feitos e respostas registradas, a comparação entre os tipos de abordagem aparece aqui.',
+        ),
+      );
+    return card(
+      'Aprendizado das abordagens',
+      { desc },
+      rows.length ? learningTable(rows) : null,
+      comparison ? h('p', {}, comparison.message) : null,
+      h(
+        'p',
+        { class: 'small muted' },
+        'Leitura observacional: as abordagens não foram sorteadas, então a diferença pode vir do tipo de empresa e não da abordagem. Nada muda sozinho nos prompts ou nas regras.',
+      ),
+      losses.length
+        ? h(
+            'div',
+            { class: 'stack-tight' },
+            h('h3', {}, 'Perdas pelo motivo'),
+            h(
+              'ul',
+              { class: 'bullets small' },
+              losses.map((g) =>
+                h(
+                  'li',
+                  {},
+                  h('strong', {}, `${g.label}: ${count(g.count)}`),
+                  ` (${g.reasons.map(([label, n]) => `${label.toLowerCase()} ${n}`).join(', ')})`,
+                ),
+              ),
+            ),
+            h(
+              'p',
+              { class: 'small muted' },
+              'Sem resposta não é recusa: só "Recusa informada pela empresa" conta como recusa.',
+            ),
+          )
+        : null,
+    );
+  };
+
   const usageCard = () => {
     const since = formatDate(monthStart().toISOString().slice(0, 10));
     const desc = `Desde ${since}, no horário deste computador. O Claude Code roda pela sua assinatura: o valor em dólar é o equivalente que ele informa na API, não uma cobrança.`;
@@ -325,6 +427,7 @@ export function mount(root) {
         sub: 'Números do seu próprio uso: quantas empresas passaram por cada etapa e quanto o Claude Code trabalhou no mês.',
       }),
       funnelCard(),
+      learningCard(),
       usageCard(),
       h('p', { class: 'small muted' }, `Lido em ${formatWhen(new Date().toISOString())}.`),
     );
