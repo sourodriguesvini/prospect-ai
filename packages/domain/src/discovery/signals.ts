@@ -193,6 +193,20 @@ const UNIT = String.raw`(unidades?|lojas?|filia(l|is)|sedes?|clinicas?|enderecos
 /** Palavras que podem vir entre o verbo e o lugar ("abre sua segunda loja"). */
 const BEFORE_UNIT = String.raw`((a|o|as|os|sua|seu|suas|seus|mais|uma?|duas|tres|\d+|primeir[ao]s?|segund[ao]s?|terceir[ao]s?|quart[ao]s?|nov[ao]s?) )*`;
 
+/**
+ * Tipos de comércio que só contam como lugar novo com marca de novidade logo antes ("abre nova
+ * churrascaria", "recebe mais uma pizzaria"). Sozinhos são o negócio falando de si ("abrimos a
+ * padaria às 6h", "Nova Padaria Esperança"), por isso não entram em `UNIT` (KI-249).
+ */
+const VENUE = String.raw`(churrascarias?|pizzarias?|padarias?|panificadoras?|confeitarias?|docerias?|sorveterias?|cafeterias?|lanchonetes?|hamburguerias?|pastelarias?|cervejarias?|choperias?|bistros?|bar|bares|emporios?|mercearias?|acougues?|adegas?|supermercados?|hipermercados?|atacarejos?|drogarias?|oticas?|livrarias?|papelarias?|perfumarias?|joalherias?|floriculturas?|boutiques?|showrooms?|outlets?|concessionarias?|pet ?shops?|shoppings?|barbearias?|sal(ao|oes)|estudios?|studios?|lavanderias?|laboratorios?|creches?|faculdades?|colegios?|hote(l|is)|pousadas?)`;
+
+/**
+ * Lugar com marca de novidade logo antes: "mais uma unidade", "nova churrascaria", "sua segunda
+ * pizzaria", "3 novas lojas". Sem a marca, "recebe escolas" e "recebe novos pacientes" falam do
+ * dia a dia, não de abertura (KI-249).
+ */
+const NEW_PLACE = String.raw`((a|o|as|os|sua|seu|suas|seus|uma?|duas|tres|\d+) )*(mais|nov[ao]s?|primeir[ao]s?|segund[ao]s?|terceir[ao]s?|quart[ao]s?)( (um|uma|duas|tres|\d+|nov[ao]s?))* (${UNIT}|${VENUE})\b`;
+
 /** Dias e horários: "abrimos no sábado", "abre aos domingos" falam do horário, não de loja nova. */
 const SCHEDULE = String.raw`(sabados?|domingos?|feriados?|segundas?|tercas?|quartas?|quintas?|sextas?|dias?|fins? de semana|fim de semana|horarios?|periodos?|natal|carnaval|mesmo dia|manha|tarde|noite|madrugada|\d)`;
 
@@ -206,7 +220,9 @@ const NOT_A_PLACE = String.raw`(hora|horas|vez|momento|fim|final|ate|mesmo|sua|s
  * em expansão", "abre às 8h", "móveis planejados" e "instalações modernas" são frases de loja
  * (revisão do KI-148). Também não bastam horário ("abrimos no sábado"), prazo de entrega ("chega
  * em até 2 horas"), especialidade ("especialistas em reforma"), programa de pontos ("acumule
- * novos pontos") e serviço ("ampliação de cílios") (segunda revisão do KI-148).
+ * novos pontos") e serviço ("ampliação de cílios") (segunda revisão do KI-148). Receber ou ganhar
+ * um lugar ("a capital acaba de receber mais uma churrascaria") é abertura quando o lugar vem com
+ * marca de novidade (KI-249).
  */
 const EXPANSION_EVENT = new RegExp(
   [
@@ -225,6 +241,8 @@ const EXPANSION_EVENT = new RegExp(
     String.raw`\bampliacao d[aeo]s? ${BEFORE_UNIT}(${UNIT}|presenca|atuacao|estrutura|capacidade|rede|area|operacao)\b`,
     String.raw`\bganh(a|am|ou|aram|ara|ar|ando) ${BEFORE_UNIT}${UNIT}\b`,
     String.raw`\bganh(a|am|ou|aram|ara|ar|ando) (mais|nova|novo|novas|novos)\b`,
+    String.raw`\breceb(e|em|eu|eram|era|erao|er|endo) ${NEW_PLACE}`,
+    String.raw`\b(abr(e|em|iu|iram|ira|irao|indo|ir|imos|iremos)|ganh(a|am|ou|aram|ara|ar|ando)) ${NEW_PLACE}`,
     String.raw`\bcheg(a|am|ou|aram|ara|ar|ando|ada) (a|ao|em|no|na|nos|nas) (?!${NOT_A_PLACE}\b)`,
     String.raw`\bdesembarc(a|am|ou|aram|ara|ar|ando)\b`,
     String.raw`\bestrei(a|am|ou|aram|ara) ((em|no|na|nos|nas)\b|${BEFORE_UNIT}${UNIT}\b)`,
@@ -253,8 +271,9 @@ const EXPANSION_EVENT = new RegExp(
 
 /** Trechos que falam do passado ou de outra coisa e saem antes da conferência. */
 const NOT_AN_EVENT: readonly RegExp[] = [
-  // Programa de pontos: "acumule novos pontos e troque por descontos".
-  /\b(acumul\w*|junte|juntar|ganhe|troque|trocar|resgate|resgatar|some|somar)( (seus|os|mais|novos|seus novos))* pontos?\b/g,
+  // Programa de pontos: "acumule novos pontos e troque por descontos", "receba mais pontos",
+  // "cliente ganha novos pontos". "Pontos de venda" e "de atendimento" são lugar e ficam (KI-249).
+  /\b(acumul\w*|junte|juntar|ganh\w*|receb\w*|troque|trocar|resgate|resgatar|some|somar)( (seus|os|mais|novos|seus novos))* pontos?\b(?! de (venda|vendas|atendimento|coleta|retirada|distribuicao)\b)/g,
 ];
 
 /** "Inaugurada em 1987", "fundada em 1998": história da empresa, não acontecimento recente. */

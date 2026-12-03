@@ -79,6 +79,42 @@ describe('expansionEventIn (KI-148)', () => {
     expect(expansionEventIn('Nova coleção chegou na loja')).toBe(false);
   });
 
+  it('receber ou ganhar um lugar novo é abertura (KI-249)', () => {
+    // Caso real do Descobrir (restaurantes em Curitiba, 2026-12-02).
+    expect(
+      expansionEventIn(
+        'A capital do Paraná acaba de receber mais uma churrascaria Costelão 24 horas, no bairro Batel.',
+      ),
+    ).toBe(true);
+    expect(expansionEventIn('Curitiba recebe mais uma unidade da rede')).toBe(true);
+    expect(expansionEventIn('A capital paranaense recebeu a primeira unidade da rede')).toBe(true);
+    expect(expansionEventIn('Londrina vai receber 3 novas lojas')).toBe(true);
+    expect(expansionEventIn('O bairro ganhou mais um restaurante')).toBe(true);
+    expect(expansionEventIn('O bairro ganhou uma nova padaria')).toBe(true);
+    expect(expansionEventIn('Costelão abre nova churrascaria no Batel')).toBe(true);
+    expect(expansionEventIn('Rede abre sua segunda pizzaria em Maringá')).toBe(true);
+    expect(expansionEventIn('A marca recebeu novos pontos de venda')).toBe(true);
+    expect(expansionEventIn('Clínica ganha mais pontos de atendimento')).toBe(true);
+  });
+
+  it('receber sem lugar novo, pontos e comércio sem novidade não são expansão (KI-249)', () => {
+    expect(expansionEventIn('A clínica recebe novos pacientes')).toBe(false);
+    expect(expansionEventIn('A escola recebe novos alunos')).toBe(false);
+    expect(expansionEventIn('Museu recebe 20 escolas por semana')).toBe(false);
+    expect(expansionEventIn('O shopping recebe mais uma edição do festival')).toBe(false);
+    expect(expansionEventIn('Recebeu mais um prêmio de melhor churrascaria')).toBe(false);
+    expect(expansionEventIn('Recebemos você com carinho')).toBe(false);
+    expect(expansionEventIn('Receba em casa')).toBe(false);
+    expect(expansionEventIn('Receba mais pontos a cada compra')).toBe(false);
+    expect(expansionEventIn('Receba seus pontos em dobro')).toBe(false);
+    expect(expansionEventIn('Cliente fidelidade recebe mais pontos')).toBe(false);
+    expect(expansionEventIn('Cliente ganha mais pontos')).toBe(false);
+    expect(expansionEventIn('Clientes ganham novos pontos')).toBe(false);
+    expect(expansionEventIn('Mais uma churrascaria da rede Costelão')).toBe(false);
+    expect(expansionEventIn('Abrimos a padaria às 6h')).toBe(false);
+    expect(expansionEventIn('Nova Padaria Esperança, pães desde 1990')).toBe(false);
+  });
+
   it('"inaugurada em <ano>" só conta com o ano da pesquisa ou o anterior', () => {
     const quote = 'A segunda loja foi inaugurada em 2026, no Centro';
     expect(expansionEventIn('A loja foi inaugurada em 2026', 2026)).toBe(true);
